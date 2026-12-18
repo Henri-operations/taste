@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Video taste test</title>
+<meta name="description" content="A short taste test for a faceless TikTok channel. You read 50 random video hooks, one card at a time, and tap Watch it, Maybe or Scroll past. Dark phone-first card deck. Also called a swipe survey or idea poll.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one-screen phone app on black, one card at a time, one accent color. */
+:root{
+  --bg:#0b0b0c; --panel:#161618; --line:#2a2a2e; --text:#f4f4f2; --dim:#a4a4ab;
+  --edu:#f2b544; --thk:#a78bfa; --clm:#ff7a3d; --mint:#5ce0b0; --red:#ff6b6b;
+  --display:"Bricolage Grotesque","Helvetica Neue",Arial,sans-serif;
+  --body:"DM Sans","Helvetica Neue",Arial,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font-family:var(--body);font-size:17px;line-height:1.45;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+h1,h2{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#app{height:100%;max-width:520px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 18px max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column}
+.screen{flex:1;display:none;flex-direction:column;min-height:0}
+.screen.on{display:flex}
+</style>
+</head>
+<body>
+<div id="app">
+
+<section id="intro" class="screen on" aria-label="Introduction">
+<style>
+#intro{overflow-y:auto;gap:14px;padding-top:6px}
+#intro .mono{margin:auto 0;display:flex;flex-direction:column;gap:20px;color:var(--text)}
+#intro .mono p{margin:0;font-size:clamp(19px,5.2vw,22px);line-height:1.55;font-weight:400;max-width:34em}
+#intro .mono strong{font-weight:700}
+#intro .mono p.time{color:var(--mint);font-weight:500}
+#intro .fine{font-size:15px;color:var(--dim);margin:0}
+.go{margin-top:4px;background:var(--text);color:#0b0b0c;border:0;border-radius:14px;padding:16px 18px;font-weight:700;font-size:18px}
+</style>
+<div class="mono">
+<p>I have about a thousand ideas and I can’t make them all. You’ll get 50 of them at random, just the opening line of each.</p>
+<p>For every one, tell me: would you actually stop scrolling to watch this? Be harsh. Boring ones are useful too.</p>
+<p><strong>At the end you’ll get a short code. Copy it and text it to me so I can see your answers. That last step is the important one.</strong></p>
+<p class="time">It takes about three minutes.</p>
+</div>
+<p class="fine">No name, no account needed. Your answers help me decide what to make first.</p>
+<button class="go" id="start" type="button">Start the 50</button>
+</section>
+
+<section id="deck" class="screen" aria-label="Ideas">
+<style>
+#deck{gap:14px}
+.top{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--dim)}
+.bar{flex:1;height:4px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar>div{height:100%;width:0;background:var(--mint);transition:width .2s}
+.back{background:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;color:var(--dim)}
+.back[disabled]{opacity:.35;cursor:default}
+.card{flex:1;min-height:0;display:flex;flex-direction:column;gap:18px;padding:24px 20px 18px;border:1px solid var(--line);border-radius:20px;background:var(--panel);position:relative;overflow:hidden;transition:transform .23s cubic-bezier(.4,0,.2,1),opacity .23s ease,border-color .23s}
+.mid{margin:auto 0;display:flex;flex-direction:column;gap:14px}
+.lane{display:flex;justify-content:center;height:104px;flex:none}
+.lane svg{height:100%;width:auto;overflow:visible;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.card.out-s{transform:translateX(-90px) rotate(-5deg);opacity:0;border-color:var(--red)}
+.card.out-m{transform:translateY(60px) scale(.96);opacity:0}
+.card.out-w{transform:translateX(90px) rotate(5deg);opacity:0;border-color:var(--mint)}
+.card.in{animation:cardin .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes cardin{from{transform:translateY(24px) scale(.97);opacity:0}to{transform:none;opacity:1}}
+.toast{position:absolute;left:50%;top:14px;transform:translate(-50%,-12px);background:var(--mint);color:#06150f;font-weight:700;font-size:14px;padding:6px 14px;border-radius:999px;opacity:0;pointer-events:none;white-space:nowrap}
+.toast.show{animation:toast 1.5s ease}
+@keyframes toast{0%{opacity:0;transform:translate(-50%,-12px)}15%,75%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-6px)}}
+.pick button{position:relative;overflow:hidden;transition:transform .1s}
+.pick button.pop{animation:pop .35s ease}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(.93)}100%{transform:scale(1)}}
+.pick button::after{content:"";position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px;border-radius:50%;background:currentColor;opacity:0;pointer-events:none}
+.pick button.pop::after{animation:ring .45s ease-out}
+@keyframes ring{from{opacity:.35;transform:scale(1)}to{opacity:0;transform:scale(16)}}
+.hook{font-family:var(--display);font-weight:700;font-size:clamp(26px,7.4vw,36px);line-height:1.15;text-wrap:balance;overflow-wrap:anywhere}
+.ttl{color:var(--dim);font-size:15px}
+.pick{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:10px}
+.pick button{border-radius:14px;padding:16px 8px;font-weight:700;font-size:16px;border:1px solid var(--line);background:var(--panel)}
+.pick .skip{color:var(--red)}
+.pick .maybe{color:var(--text)}
+.pick .yes{background:var(--mint);color:#06150f;border-color:var(--mint)}
+.pick button:active{transform:scale(.98)}
+.keys{font-size:12px;color:var(--dim);text-align:center;margin:0}
+</style>
+<div class="top"><button class="back" id="back" type="button">Back</button><div class="bar"><div id="prog"></div></div><span id="count">1 / 50</span></div>
+<div class="card" id="card">
+<div class="mid">
+<div class="hook" id="hook"></div>
+<div class="ttl" id="ttl"></div>
+</div>
+<div class="lane" id="lane" role="img"></div>
+<div class="toast" id="toast" role="status"></div>
+</div>
+<div class="pick">
+<button class="skip" id="b-skip" type="button">Scroll past</button>
+<button class="maybe" id="b-maybe" type="button">Maybe</button>
+<button class="yes" id="b-yes" type="button">I’d watch this</button>
+</div>
+<p class="keys">Keys: left arrow scroll past, down maybe, right arrow watch</p>
+</section>
+
+<section id="done" class="screen" aria-label="Finished">
+<style>
+#done{overflow-y:auto;gap:16px;padding-top:6px}
+#done h2{font-size:clamp(30px,8vw,40px)}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sum div{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--panel)}
+.sum b{display:block;font-family:var(--display);font-size:30px;font-variant-numeric:tabular-nums}
+.sum span{font-size:13px;color:var(--dim)}
+#status{margin:0;font-size:15px;color:var(--dim)}
+.box{display:flex;flex-direction:column;gap:8px}
+.box label{font-size:14px;color:var(--dim)}
+.box textarea{width:100%;height:88px;resize:none;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;font:13px/1.4 ui-monospace,Menlo,Consolas,monospace}
+.again{background:none;color:var(--dim);border:1px solid var(--line);border-radius:12px;padding:12px 16px;font-weight:500}
+.copy{background:var(--text);color:#0b0b0c;border:0;border-radius:12px;padding:12px 16px;font-weight:700}
+</style>
+<h2>That’s all 50. Thank you.</h2>
+<div class="sum" id="sum"></div>
+<p id="status"></p>
+<div class="box">
+<label for="code">Your answers, as a short code. Copy it and text it to Henri.</label>
+<textarea id="code" readonly></textarea>
+<button class="copy" id="copy" type="button">Copy my answers</button>
+<button class="again" id="again" type="button">Start over with a new list</button>
+</div>
+</section>
+
+</div>
+
+<script>
+(function(){
+  var LANES={E:{n:"Educator",c:"var(--edu)"},T:{n:"Thinker",c:"var(--thk)"},C:{n:"Climber",c:"var(--clm)"}};
+  var FIG={
+    E:'<svg viewBox="0 -8 120 128" aria-hidden="true"><g stroke="#f4f4f2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="50" cy="30" r="14"/><path d="M50 44V82M50 82L38 112M50 82L62 112"/><path d="M50 54L36 72M50 54L62 62"/></g><circle cx="45" cy="29" r="1.6" fill="#f4f4f2"/><circle cx="55" cy="29" r="1.6" fill="#f4f4f2"/><g stroke="#f2b544" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M28 17L50 8L72 17L50 26Z" fill="#f2b544"/><path d="M72 17V28"/><path d="M62 62L96 40"/></g><g stroke="#f4f4f2" stroke-width="2.5" fill="none"><circle cx="44" cy="30" r="5"/><circle cx="56" cy="30" r="5"/><path d="M49 30H51"/></g></svg>',
+    T:'<svg viewBox="0 -8 120 128" aria-hidden="true"><g stroke="#f4f4f2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="50" cy="30" r="14"/><path d="M50 44V82M50 82L38 112M50 82L62 112"/><path d="M50 54L36 72M50 54L60 62L52 45"/></g><circle cx="45" cy="29" r="1.6" fill="#f4f4f2"/><circle cx="55" cy="29" r="1.6" fill="#f4f4f2"/><g stroke="#a78bfa" stroke-width="3" stroke-linecap="round" fill="none"><circle cx="70" cy="28" r="2.5"/><circle cx="76" cy="19" r="3.5"/><ellipse cx="96" cy="8" rx="18" ry="11"/></g><circle cx="96" cy="8" r="2" fill="#a78bfa"/><circle cx="90" cy="8" r="2" fill="#a78bfa"/><circle cx="102" cy="8" r="2" fill="#a78bfa"/></svg>',
+    C:'<svg viewBox="0 -8 120 128" aria-hidden="true"><g stroke="#f4f4f2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="50" cy="30" r="14"/><path d="M50 44V82M50 82L38 112M50 82L62 112"/><path d="M50 54L36 70M50 54L68 36L74 22"/></g><circle cx="45" cy="29" r="1.6" fill="#f4f4f2"/><circle cx="55" cy="29" r="1.6" fill="#f4f4f2"/><g stroke="#ff7a3d" stroke-width="4.5" stroke-linecap="round" fill="none"><path d="M36 24L64 24"/><path d="M36 24L24 28M36 24L26 18"/></g></svg>'
+  };
+  var IDEAS=[
+{"l": "E", "s": "money", "t": "Why your savings account loses money", "h": "Your savings account is quietly shrinking."},
+{"l": "E", "s": "money", "t": "High-yield savings, explained", "h": "Same bank money, ten times the interest."},
+{"l": "E", "s": "money", "t": "What a Roth IRA actually is", "h": "There’s an account where growth is never taxed."},
+{"l": "E", "s": "money", "t": "401(k) match is free money", "h": "Your boss will hand you money if you ask."},
+{"l": "E", "s": "money", "t": "What an index fund is", "h": "You can own 500 companies in one click."},
+{"l": "E", "s": "money", "t": "Why fees eat your retirement", "h": "A one percent fee can cost you six figures."},
+{"l": "E", "s": "money", "t": "How a mortgage really works", "h": "Your first payments mostly pay the bank."},
+{"l": "E", "s": "money", "t": "What APR actually means", "h": "The number on the card isn’t what you pay."},
+{"l": "E", "s": "money", "t": "Good debt versus bad debt", "h": "Not all debt is the same."},
+{"l": "E", "s": "money", "t": "Minimum payments are a trap", "h": "Paying the minimum can take decades."},
+{"l": "E", "s": "money", "t": "How to read a pay stub", "h": "Your paycheck has a secret code."},
+{"l": "E", "s": "money", "t": "What a W-4 does", "h": "One form decides your refund."},
+{"l": "E", "s": "money", "t": "Why tax refunds aren’t a bonus", "h": "A big refund means you overpaid."},
+{"l": "E", "s": "money", "t": "Tax brackets are not what you think", "h": "A raise can’t make you take home less."},
+{"l": "E", "s": "money", "t": "What a budget is really for", "h": "A budget isn’t a diet."},
+{"l": "E", "s": "money", "t": "Sinking funds", "h": "Stop getting surprised by annual bills."},
+{"l": "E", "s": "money", "t": "How insurance works", "h": "You pay for something you hope never happens."},
+{"l": "E", "s": "money", "t": "Deductible versus premium", "h": "Cheap insurance can cost you most."},
+{"l": "E", "s": "money", "t": "What a credit report is", "h": "Three companies keep a file on you."},
+{"l": "E", "s": "money", "t": "How to build credit from zero", "h": "No history is a problem too."},
+{"l": "E", "s": "money", "t": "Why you should never close your oldest card", "h": "Closing this card can drop your score."},
+{"l": "E", "s": "money", "t": "Credit utilization", "h": "Using too much of your limit hurts you."},
+{"l": "E", "s": "money", "t": "What closing costs are", "h": "Buying a house has a second price tag."},
+{"l": "E", "s": "money", "t": "Down payment myths", "h": "You don’t need twenty percent down."},
+{"l": "E", "s": "money", "t": "What PMI is", "h": "A fee that protects the bank, not you."},
+{"l": "E", "s": "money", "t": "How inflation works", "h": "Why does everything cost more?"},
+{"l": "E", "s": "money", "t": "What a recession is", "h": "The word everyone fears, explained."},
+{"l": "E", "s": "money", "t": "Stocks versus bonds", "h": "Ownership versus a loan."},
+{"l": "E", "s": "money", "t": "What a dividend is", "h": "Some companies pay you to own them."},
+{"l": "E", "s": "money", "t": "Dollar-cost averaging", "h": "Stop trying to time the market."},
+{"l": "E", "s": "money", "t": "Why most people can’t time the market", "h": "Missing ten days can cost you half."},
+{"l": "E", "s": "money", "t": "What an emergency fund covers", "h": "Not every surprise is an emergency."},
+{"l": "E", "s": "money", "t": "Side income versus a real business", "h": "Extra money isn’t the same as a business."},
+{"l": "E", "s": "how everyday things work", "t": "How a barcode works", "h": "That stripe knows the price."},
+{"l": "E", "s": "how everyday things work", "t": "Why gas prices change", "h": "Same station, different price by lunch."},
+{"l": "E", "s": "how everyday things work", "t": "How a thermostat saves money", "h": "Your thermostat is a money dial."},
+{"l": "E", "s": "how everyday things work", "t": "How a tip got so complicated", "h": "Why does every screen ask for twenty-five percent?"},
+{"l": "E", "s": "how everyday things work", "t": "How shipping is so fast", "h": "Your package is already near you."},
+{"l": "E", "s": "how everyday things work", "t": "Why subscriptions are everywhere", "h": "They want you to forget."},
+{"l": "E", "s": "how everyday things work", "t": "How a coupon code actually works", "h": "Why they ask for your email first."},
+{"l": "E", "s": "how everyday things work", "t": "Why stores put milk in the back", "h": "The layout is built to make you wander."},
+{"l": "E", "s": "how everyday things work", "t": "What shrinkflation is", "h": "Same price, less product."},
+{"l": "E", "s": "how everyday things work", "t": "How a battery loses capacity", "h": "Why your phone gets worse over time."},
+{"l": "T", "s": "mindset about money and work", "t": "The good-enough trap", "h": "Comfortable is the most expensive place to live."},
+{"l": "T", "s": "mindset about money and work", "t": "Why you don’t feel rich after a raise", "h": "The raise vanished."},
+{"l": "T", "s": "mindset about money and work", "t": "Trading time for money", "h": "You can’t earn more hours."},
+{"l": "T", "s": "mindset about money and work", "t": "Saving versus earning more", "h": "You can only cut so far."},
+{"l": "T", "s": "mindset about money and work", "t": "The cost of waiting", "h": "Starting later costs more than you think."},
+{"l": "T", "s": "mindset about money and work", "t": "Spending that buys time", "h": "Some money buys your hours back."},
+{"l": "T", "s": "mindset about money and work", "t": "Why you buy things you don’t need", "h": "You weren’t shopping, you were soothing."},
+{"l": "T", "s": "mindset about money and work", "t": "The sale trap", "h": "Fifty percent off of something you didn’t need."},
+{"l": "T", "s": "mindset about money and work", "t": "Enough is a number", "h": "Without a number, you never arrive."},
+{"l": "T", "s": "mindset about money and work", "t": "Rich versus looks rich", "h": "The nicest car on the street might be financed."},
+{"l": "T", "s": "mindset about money and work", "t": "Your first dollar of risk", "h": "Safe feels safe until it isn’t."},
+{"l": "T", "s": "mindset about money and work", "t": "Multiple income streams, honestly", "h": "One paycheck is one point of failure."},
+{"l": "T", "s": "mindset about money and work", "t": "Why asking for a raise feels hard", "h": "The worst they say is no."},
+{"l": "T", "s": "mindset about money and work", "t": "Being busy is not progress", "h": "You’re moving, not going anywhere."},
+{"l": "T", "s": "mindset about money and work", "t": "The skill that pays you twice", "h": "Some skills compound."},
+{"l": "T", "s": "mindset about habits, time and focus", "t": "Motivation is unreliable", "h": "You won’t feel like it. Do it anyway."},
+{"l": "T", "s": "mindset about habits, time and focus", "t": "Habits beat goals", "h": "Goals decide where; habits get you there."},
+{"l": "T", "s": "mindset about habits, time and focus", "t": "The environment trick", "h": "Make the right thing the easy thing."},
+{"l": "T", "s": "mindset about habits, time and focus", "t": "Why you procrastinate", "h": "It’s not laziness, it’s avoidance."},
+{"l": "T", "s": "mindset about habits, time and focus", "t": "The two-list rule", "h": "Write what to do, and what to stop."},
+{"l": "T", "s": "mindset about habits, time and focus", "t": "Why you can’t focus", "h": "Your phone is winning."},
+{"l": "T", "s": "mindset about habits, time and focus", "t": "Deep work in plain words", "h": "One hour of focus beats four of noise."},
+{"l": "T", "s": "mindset about habits, time and focus", "t": "Perfectionism is fear in a nice outfit", "h": "Perfect never ships."},
+{"l": "T", "s": "mindset about habits, time and focus", "t": "Decision fatigue", "h": "Why you’re tired at the end of the day."},
+{"l": "T", "s": "mindset about habits, time and focus", "t": "The regret test", "h": "Will you regret not trying?"},
+{"l": "T", "s": "mindset about habits, time and focus", "t": "Your five-year self", "h": "Someone is counting on you."},
+{"l": "T", "s": "mindset about habits, time and focus", "t": "The opportunity cost question", "h": "Everything you say yes to is a no."},
+{"l": "T", "s": "mindset about habits, time and focus", "t": "Learning versus doing", "h": "Another course won’t help."},
+{"l": "T", "s": "mindset about habits, time and focus", "t": "Feedback is a gift", "h": "The people who tell you are on your side."},
+{"l": "T", "s": "mindset about habits, time and focus", "t": "The first draft rule", "h": "Start badly."},
+{"l": "T", "s": "mindset about habits, time and focus", "t": "Doing it scared", "h": "Confidence comes after, not before."},
+{"l": "T", "s": "mindset about habits, time and focus", "t": "What you tolerate becomes your normal", "h": "You teach people how to treat you."},
+{"l": "T", "s": "mindset about habits, time and focus", "t": "Rest is part of the work", "h": "Burnout is not a badge."},
+{"l": "T", "s": "mindset about habits, time and focus", "t": "Small wins add up", "h": "Tiny progress is still progress."},
+{"l": "C", "s": "pure motivation", "t": "Nobody is coming to save you", "h": "Stop waiting for permission."},
+{"l": "C", "s": "pure motivation", "t": "The version of you that quit", "h": "Somebody quit right before it worked."},
+{"l": "C", "s": "pure motivation", "t": "Day one versus day one hundred", "h": "Day one feels exactly like quitting."},
+{"l": "C", "s": "pure motivation", "t": "You don’t need to feel ready", "h": "Ready is a story you tell yourself."},
+{"l": "C", "s": "pure motivation", "t": "Tired is not the same as done", "h": "Your body says stop long before you have to."},
+{"l": "C", "s": "pure motivation", "t": "The boring middle", "h": "Nobody posts the middle."},
+{"l": "C", "s": "pure motivation", "t": "Disappointed beats wondering", "h": "Better to fail than to wonder."},
+{"l": "C", "s": "pure motivation", "t": "Your past is not your ceiling", "h": "Where you started isn’t where you finish."},
+{"l": "C", "s": "pure motivation", "t": "Be the hardest worker in the room", "h": "Talent loses to effort on a long enough timeline."},
+{"l": "C", "s": "pure motivation", "t": "The people who doubted you", "h": "Let their doubt be your fuel."},
+{"l": "C", "s": "pure motivation", "t": "Make today count", "h": "You get one today."},
+{"l": "C", "s": "pure motivation", "t": "Discipline is a gift to your future self", "h": "Do it now so later is easier."},
+{"l": "C", "s": "pure motivation", "t": "Fall seven, stand eight", "h": "Failing is part of the route."},
+{"l": "C", "s": "pure motivation", "t": "Quiet confidence", "h": "You don’t have to announce it."},
+{"l": "C", "s": "pure motivation", "t": "You’re closer than you think", "h": "Most people quit at ninety percent."},
+{"l": "C", "s": "pure motivation", "t": "Start before you’re good", "h": "Good is what happens after bad."},
+{"l": "C", "s": "pure motivation", "t": "The hard thing is the right thing", "h": "The easy road crowds up."},
+{"l": "C", "s": "pure motivation", "t": "Stop negotiating with yourself", "h": "You don’t have to want to."},
+{"l": "C", "s": "pure motivation", "t": "Choose your hard", "h": "Being broke is hard. Getting rich is hard. Pick one."},
+{"l": "C", "s": "pure motivation", "t": "Small steps still move you", "h": "Slow is still forward."},
+{"l": "C", "s": "pure motivation", "t": "Today’s effort is tomorrow’s proof", "h": "Build the evidence."},
+{"l": "C", "s": "pure motivation", "t": "Don’t wait for Monday", "h": "The best day to start is a Wednesday."},
+{"l": "C", "s": "pure motivation", "t": "You are allowed to want more", "h": "Wanting more isn’t ungrateful."},
+{"l": "C", "s": "pure motivation", "t": "Finish what you start", "h": "Finishers beat starters."},
+{"l": "E", "s": "saving and banking", "t": "Checking versus savings", "h": "One account is for spending, one is for keeping."},
+{"l": "E", "s": "saving and banking", "t": "What FDIC insurance covers", "h": "Your bank can fail and your money is still safe."},
+{"l": "E", "s": "saving and banking", "t": "Bank fees you can skip", "h": "Paying a fee to hold your own money is optional."},
+{"l": "E", "s": "saving and banking", "t": "Overdraft fees explained", "h": "A small overdraft can cost more than the thing you bought."},
+{"l": "E", "s": "saving and banking", "t": "What a CD is", "h": "Lock your money up, get paid more for it."},
+{"l": "E", "s": "saving and banking", "t": "Credit union versus bank", "h": "Same money, different owner."},
+{"l": "E", "s": "saving and banking", "t": "Round-up savings", "h": "Your spare change can save for you."},
+{"l": "E", "s": "saving and banking", "t": "The cash envelope method", "h": "Money you can see disappears slower."},
+{"l": "E", "s": "saving and banking", "t": "One account for bills, one for life", "h": "Split your money before you can spend it."},
+{"l": "E", "s": "saving and banking", "t": "Zero-based budgeting", "h": "Every dollar gets a job."},
+{"l": "E", "s": "saving and banking", "t": "Calling to lower a bill", "h": "A five-minute call can cut a bill."},
+{"l": "E", "s": "saving and banking", "t": "APY versus APR", "h": "One number grows your money, one costs it."},
+{"l": "E", "s": "saving and banking", "t": "Compound interest in plain words", "h": "Interest earns interest."},
+{"l": "E", "s": "saving and banking", "t": "The rule of 72", "h": "Double your money in your head."},
+{"l": "E", "s": "saving and banking", "t": "What a money market account is", "h": "A savings account that acts a bit like checking."},
+{"l": "E", "s": "saving and banking", "t": "Why banks want a minimum balance", "h": "Your balance is their raw material."},
+{"l": "E", "s": "saving and banking", "t": "Bank sign-up bonuses", "h": "Banks will pay you to switch."},
+{"l": "E", "s": "saving and banking", "t": "What a joint account means", "h": "Joint means both names can take everything."},
+{"l": "E", "s": "saving and banking", "t": "Early direct deposit", "h": "Some banks pay you days sooner."},
+{"l": "E", "s": "saving and banking", "t": "Your bank app already built your budget", "h": "You don’t need a spreadsheet."},
+{"l": "E", "s": "saving and banking", "t": "Unit prices", "h": "The bigger box isn’t always cheaper."},
+{"l": "E", "s": "saving and banking", "t": "Cash back versus points", "h": "Not every reward is worth the same."},
+{"l": "E", "s": "saving and banking", "t": "Price adjustments after you buy", "h": "Some stores give money back when a price drops."},
+{"l": "E", "s": "saving and banking", "t": "Budgeting on an irregular paycheck", "h": "Budget off your worst month."},
+{"l": "E", "s": "saving and banking", "t": "Where to keep money you need soon", "h": "Money you need in a year doesn’t belong in stocks."},
+{"l": "E", "s": "saving and banking", "t": "Stopping impulse buys online", "h": "Delete the saved card."},
+{"l": "E", "s": "saving and banking", "t": "Why your savings rate changes", "h": "Your interest rate moves when interest rates move."},
+{"l": "E", "s": "saving and banking", "t": "Talk money before you move in", "h": "The fight is rarely about the bill."},
+{"l": "E", "s": "saving and banking", "t": "Read your statement", "h": "Check for charges you never agreed to."},
+{"l": "E", "s": "saving and banking", "t": "Closing a bank account properly", "h": "Don’t just stop using it."},
+{"l": "E", "s": "investing and retirement", "t": "What an ETF is", "h": "It’s a basket you can buy like one stock."},
+{"l": "E", "s": "investing and retirement", "t": "Mutual funds versus ETFs", "h": "Same idea, different wrapper."},
+{"l": "E", "s": "investing and retirement", "t": "Expense ratios", "h": "A tiny percent leaves your account every year."},
+{"l": "E", "s": "investing and retirement", "t": "Traditional versus Roth", "h": "Pay the tax now or pay it later."},
+{"l": "E", "s": "investing and retirement", "t": "An IRA is a container, not an investment", "h": "The account and what’s in it are different things."},
+{"l": "E", "s": "investing and retirement", "t": "Target-date funds", "h": "One fund that adjusts itself as you age."},
+{"l": "E", "s": "investing and retirement", "t": "What a brokerage account is", "h": "The door to every investment."},
+{"l": "E", "s": "investing and retirement", "t": "Why diversification works", "h": "Don’t let one bad company sink you."},
+{"l": "E", "s": "investing and retirement", "t": "What market cap means", "h": "A stock’s price doesn’t tell you how big the company is."},
+{"l": "E", "s": "investing and retirement", "t": "Stock splits", "h": "Same pizza, more slices."},
+{"l": "E", "s": "investing and retirement", "t": "Bull and bear markets", "h": "Two animals explain the whole market."},
+{"l": "E", "s": "investing and retirement", "t": "What the S&P 500 is", "h": "One number that stands for 500 big companies."},
+{"l": "E", "s": "investing and retirement", "t": "What an IPO is", "h": "How a private company becomes public."},
+{"l": "E", "s": "investing and retirement", "t": "How the stock market actually works", "h": "Every buyer needs a seller."},
+{"l": "E", "s": "investing and retirement", "t": "Treasury bills and savings bonds", "h": "Lend to the government and get paid."},
+{"l": "E", "s": "investing and retirement", "t": "Why rising rates hurt old bonds", "h": "When new bonds pay more, old ones fall."},
+{"l": "E", "s": "investing and retirement", "t": "What risk tolerance means", "h": "It’s how you act when your money drops."},
+{"l": "E", "s": "investing and retirement", "t": "Rebalancing", "h": "Sell a little of what won, buy what lagged."},
+{"l": "E", "s": "investing and retirement", "t": "Why percent returns mislead", "h": "Down fifty then up fifty isn’t even."},
+{"l": "E", "s": "investing and retirement", "t": "Last year’s winner", "h": "The best fund last year is rarely the best next year."},
+{"l": "E", "s": "investing and retirement", "t": "How an advisor gets paid", "h": "Know how they’re paid before you listen."},
+{"l": "E", "s": "investing and retirement", "t": "Fee-only versus commission", "h": "Who pays them decides who they work for."},
+{"l": "E", "s": "investing and retirement", "t": "What a pension is", "h": "A paycheck for life from an old job."},
+{"l": "E", "s": "investing and retirement", "t": "Social Security in plain words", "h": "You’ve already been paying into it."},
+{"l": "E", "s": "investing and retirement", "t": "Vesting", "h": "The match isn’t yours until you stay long enough."},
+{"l": "E", "s": "investing and retirement", "t": "Rolling over an old 401(k)", "h": "Don’t leave old money at old jobs."},
+{"l": "E", "s": "investing and retirement", "t": "Cashing out early", "h": "Taking it out early costs more than the tax."},
+{"l": "E", "s": "investing and retirement", "t": "Picking stocks versus index funds", "h": "Most professionals don’t beat the market."},
+{"l": "E", "s": "investing and retirement", "t": "A coin isn’t a company", "h": "It has no profits to share."},
+{"l": "E", "s": "investing and retirement", "t": "Stock buybacks", "h": "Why a company buys itself."},
+{"l": "E", "s": "investing and retirement", "t": "Earnings reports", "h": "Why stocks jump after a report."},
+{"l": "E", "s": "investing and retirement", "t": "What a short sale is", "h": "Betting a stock goes down."},
+{"l": "E", "s": "investing and retirement", "t": "What margin is", "h": "Borrowing to invest can wipe you out."},
+{"l": "E", "s": "investing and retirement", "t": "What a bubble is", "h": "Price runs past value."},
+{"l": "E", "s": "investing and retirement", "t": "Penny stocks", "h": "Cheap shares aren’t cheap stocks."},
+{"l": "E", "s": "investing and retirement", "t": "Safe assets", "h": "Safe doesn’t mean it always goes up."},
+{"l": "E", "s": "investing and retirement", "t": "What a REIT is", "h": "Own real estate without owning a building."},
+{"l": "E", "s": "investing and retirement", "t": "Why banks don’t hold all your cash", "h": "Your deposit is out working."},
+{"l": "E", "s": "investing and retirement", "t": "Inflation-protected bonds", "h": "A bond that adjusts for rising prices."},
+{"l": "E", "s": "investing and retirement", "t": "What a portfolio is", "h": "Everything you own that can grow."},
+{"l": "E", "s": "debt and credit", "t": "What a credit score is", "h": "It’s a grade for how you handle borrowing."},
+{"l": "E", "s": "debt and credit", "t": "What builds a score", "h": "Paying on time is the biggest lever."},
+{"l": "E", "s": "debt and credit", "t": "Your whole limit", "h": "Using your whole limit looks risky, even if you pay it off."},
+{"l": "E", "s": "debt and credit", "t": "Hard versus soft pulls", "h": "Checking your own credit never hurts it."},
+{"l": "E", "s": "debt and credit", "t": "Statement date versus due date", "h": "Your card reports your balance before you pay it."},
+{"l": "E", "s": "debt and credit", "t": "Minimum payments", "h": "The minimum is the number the bank wants you to pay."},
+{"l": "E", "s": "debt and credit", "t": "The grace period", "h": "Pay in full and the interest never starts."},
+{"l": "E", "s": "debt and credit", "t": "Cash advances", "h": "Pulling cash off a card starts the interest at once."},
+{"l": "E", "s": "debt and credit", "t": "Buy now, pay later", "h": "Four small payments are still debt."},
+{"l": "E", "s": "debt and credit", "t": "Store credit cards", "h": "The discount at checkout gets paid back later."},
+{"l": "E", "s": "debt and credit", "t": "Authorized users", "h": "You can borrow someone else’s good history."},
+{"l": "E", "s": "debt and credit", "t": "Secured credit cards", "h": "A deposit is a way to start."},
+{"l": "E", "s": "debt and credit", "t": "Why old accounts matter", "h": "Closing your oldest card can hurt."},
+{"l": "E", "s": "debt and credit", "t": "Co-signing", "h": "Co-sign and the debt is yours too."},
+{"l": "E", "s": "debt and credit", "t": "Debt consolidation", "h": "One payment isn’t the same as less debt."},
+{"l": "E", "s": "debt and credit", "t": "Balance transfers", "h": "Zero percent interest has a catch."},
+{"l": "E", "s": "debt and credit", "t": "Fixed versus variable rate", "h": "One rate stays put, one moves."},
+{"l": "E", "s": "debt and credit", "t": "How a loan payment is split", "h": "Early payments are mostly interest."},
+{"l": "E", "s": "debt and credit", "t": "Paying extra toward the principal", "h": "Tell the lender where your extra money goes."},
+{"l": "E", "s": "debt and credit", "t": "Car loan length", "h": "A longer loan lowers the payment and raises the cost."},
+{"l": "E", "s": "debt and credit", "t": "Payday loans", "h": "Fast cash with an expensive price tag."},
+{"l": "E", "s": "debt and credit", "t": "Federal versus private student loans", "h": "Not all student loans follow the same rules."},
+{"l": "E", "s": "debt and credit", "t": "Interest while you’re in school", "h": "Some loans grow before you pay a dollar."},
+{"l": "E", "s": "debt and credit", "t": "Errors on your credit report", "h": "Your report can be wrong, and you can fix it."},
+{"l": "E", "s": "debt and credit", "t": "Free credit reports", "h": "You can see your credit reports for free."},
+{"l": "E", "s": "debt and credit", "t": "A credit freeze", "h": "Lock your credit so nobody else can open accounts."},
+{"l": "E", "s": "debt and credit", "t": "Debt collectors", "h": "You have rights when a collector calls."},
+{"l": "E", "s": "debt and credit", "t": "Talking to a collector", "h": "Be careful what you say to a collector."},
+{"l": "E", "s": "debt and credit", "t": "Debt-to-income", "h": "Lenders compare what you owe to what you earn."},
+{"l": "E", "s": "debt and credit", "t": "Pre-qualified versus pre-approved", "h": "One is a guess, one is closer to a promise."},
+{"l": "E", "s": "debt and credit", "t": "Lease versus finance", "h": "A lease is a long rental."},
+{"l": "E", "s": "debt and credit", "t": "Why bad credit costs more", "h": "Risk costs money."},
+{"l": "E", "s": "debt and credit", "t": "Paying off a loan early", "h": "Check for a penalty first."},
+{"l": "E", "s": "debt and credit", "t": "Rewards versus interest", "h": "Points never beat interest."},
+{"l": "E", "s": "debt and credit", "t": "Charge-offs", "h": "A bank giving up isn’t you being off the hook."},
+{"l": "E", "s": "taxes and paychecks", "t": "Gross versus net pay", "h": "The number they promise isn’t the number you get."},
+{"l": "E", "s": "taxes and paychecks", "t": "Reading a pay stub", "h": "Your pay stub tells you where every dollar went."},
+{"l": "E", "s": "taxes and paychecks", "t": "W-2 versus 1099", "h": "Employee or contractor changes who handles your taxes."},
+{"l": "E", "s": "taxes and paychecks", "t": "The W-4", "h": "One form decides how much tax comes out of your check."},
+{"l": "E", "s": "taxes and paychecks", "t": "A refund isn’t a bonus", "h": "A big refund means you lent the government money."},
+{"l": "E", "s": "taxes and paychecks", "t": "Owing in April", "h": "Owing tax usually means too little came out."},
+{"l": "E", "s": "taxes and paychecks", "t": "FICA in plain words", "h": "That mystery line on your check has a name."},
+{"l": "E", "s": "taxes and paychecks", "t": "The overtime myth", "h": "Overtime can’t make you take home less than before."},
+{"l": "E", "s": "taxes and paychecks", "t": "Tips are taxable", "h": "Cash tips count as income."},
+{"l": "E", "s": "taxes and paychecks", "t": "Cash jobs still count", "h": "Cash doesn’t make it invisible."},
+{"l": "E", "s": "taxes and paychecks", "t": "Filing deadlines", "h": "One date a year you can’t miss."},
+{"l": "E", "s": "taxes and paychecks", "t": "Free filing", "h": "Filing your taxes can be free."},
+{"l": "E", "s": "taxes and paychecks", "t": "Extensions", "h": "More time to file isn’t more time to pay."},
+{"l": "E", "s": "taxes and paychecks", "t": "How long to keep records", "h": "Keep the paper trail longer than you think."},
+{"l": "E", "s": "taxes and paychecks", "t": "Sales tax", "h": "The price tag leaves something out."},
+{"l": "E", "s": "taxes and paychecks", "t": "Property tax", "h": "Owning a home comes with a bill that never ends."},
+{"l": "E", "s": "taxes and paychecks", "t": "Capital gains", "h": "Sell for a profit and there’s a tax."},
+{"l": "E", "s": "taxes and paychecks", "t": "Short versus long term", "h": "How long you hold changes the tax."},
+{"l": "E", "s": "taxes and paychecks", "t": "Pre-tax paycheck deductions", "h": "Some money leaves your check before it’s taxed."},
+{"l": "E", "s": "taxes and paychecks", "t": "Estimated taxes", "h": "Side income means paying during the year."},
+{"l": "E", "s": "taxes and paychecks", "t": "Withholding versus estimated", "h": "Two ways to pay, one rule."},
+{"l": "E", "s": "taxes and paychecks", "t": "State versus federal", "h": "You can owe two governments."},
+{"l": "E", "s": "taxes and paychecks", "t": "IRS letters", "h": "A letter from the IRS isn’t always bad news."},
+{"l": "E", "s": "taxes and paychecks", "t": "Tax scams", "h": "The real IRS doesn’t start with a text message."},
+{"l": "E", "s": "taxes and paychecks", "t": "Gift tax", "h": "Giving money away has a rule."},
+{"l": "E", "s": "taxes and paychecks", "t": "Paid off the books", "h": "Getting paid under the table costs you later."},
+{"l": "E", "s": "taxes and paychecks", "t": "Unemployment is taxable", "h": "Benefits can come with a tax bill."},
+{"l": "E", "s": "taxes and paychecks", "t": "Where your tax dollars go", "h": "You use what your taxes pay for every day."},
+{"l": "E", "s": "taxes and paychecks", "t": "Low income and filing", "h": "Not owing doesn’t mean you don’t file."},
+{"l": "E", "s": "taxes and paychecks", "t": "Tax on a raise", "h": "A raise doesn’t cost you money."},
+{"l": "E", "s": "housing, cars and big purchases", "t": "Reading a lease", "h": "Read the lease before it reads you."},
+{"l": "E", "s": "housing, cars and big purchases", "t": "Security deposits", "h": "Take photos the day you move in."},
+{"l": "E", "s": "housing, cars and big purchases", "t": "Renting with roommates", "h": "One missed share can land on everyone."},
+{"l": "E", "s": "housing, cars and big purchases", "t": "Rent increases", "h": "Ask before you accept the new rent."},
+{"l": "E", "s": "housing, cars and big purchases", "t": "Breaking a lease", "h": "Leaving early has a price."},
+{"l": "E", "s": "housing, cars and big purchases", "t": "New versus used cars", "h": "Let someone else take the first loss."},
+{"l": "E", "s": "housing, cars and big purchases", "t": "Dealer add-ons", "h": "The price isn’t the price on the paper."},
+{"l": "E", "s": "housing, cars and big purchases", "t": "The out-the-door price", "h": "Ask for one number."},
+{"l": "E", "s": "housing, cars and big purchases", "t": "Know your trade-in value", "h": "Know what your car is worth before you walk in."},
+{"l": "E", "s": "housing, cars and big purchases", "t": "Get a used car checked", "h": "Pay for a check before you pay for the car."},
+{"l": "E", "s": "housing, cars and big purchases", "t": "The real cost of a car", "h": "The payment is only part of the car."},
+{"l": "E", "s": "housing, cars and big purchases", "t": "Negotiating by email", "h": "Email the dealer so you don’t sit in the chair."},
+{"l": "E", "s": "housing, cars and big purchases", "t": "Extended warranties", "h": "Ask who actually pays for the repair."},
+{"l": "E", "s": "housing, cars and big purchases", "t": "Buying from a private seller", "h": "Check the title before you hand over money."},
+{"l": "E", "s": "housing, cars and big purchases", "t": "Salvage titles", "h": "A clean-looking car can have a rough history."},
+{"l": "E", "s": "housing, cars and big purchases", "t": "Vehicle history reports", "h": "A car’s past is on paper."},
+{"l": "E", "s": "housing, cars and big purchases", "t": "The down payment", "h": "A bigger down payment lowers what you owe."},
+{"l": "E", "s": "housing, cars and big purchases", "t": "Closing costs", "h": "Buying a home has bills before you get the keys."},
+{"l": "E", "s": "housing, cars and big purchases", "t": "Home inspections", "h": "Pay a small fee to avoid a big surprise."},
+{"l": "E", "s": "housing, cars and big purchases", "t": "Earnest money", "h": "Money you put down to prove you’re serious."},
+{"l": "E", "s": "housing, cars and big purchases", "t": "Appraisals", "h": "The bank checks the price too."},
+{"l": "E", "s": "housing, cars and big purchases", "t": "The hidden cost of owning", "h": "Own a home and you’re the repair department."},
+{"l": "E", "s": "housing, cars and big purchases", "t": "Repair budgets", "h": "The repair bill is always bigger than the guess."},
+{"l": "E", "s": "housing, cars and big purchases", "t": "Home warranties", "h": "Know what it won’t cover."},
+{"l": "E", "s": "housing, cars and big purchases", "t": "HOA fees", "h": "Some neighborhoods charge you to live there."},
+{"l": "E", "s": "housing, cars and big purchases", "t": "Price per square foot", "h": "One number to compare homes."},
+{"l": "E", "s": "housing, cars and big purchases", "t": "Comparable sales", "h": "A home is worth what similar ones sold for."},
+{"l": "E", "s": "housing, cars and big purchases", "t": "The 30-day rule", "h": "Wait 30 days before any big purchase."},
+{"l": "E", "s": "housing, cars and big purchases", "t": "Big purchases on credit", "h": "Zero down is still a bill."},
+{"l": "E", "s": "housing, cars and big purchases", "t": "When to rent a tool instead", "h": "Don’t buy what you’ll use once."},
+{"l": "E", "s": "insurance, scams and protecting yourself", "t": "The deductible", "h": "The deductible is what you pay before they do."},
+{"l": "E", "s": "insurance, scams and protecting yourself", "t": "Premium versus deductible", "h": "Pay less each month, more when something breaks."},
+{"l": "E", "s": "insurance, scams and protecting yourself", "t": "Renters insurance", "h": "Your landlord’s insurance doesn’t cover your stuff."},
+{"l": "E", "s": "insurance, scams and protecting yourself", "t": "The cheapest car insurance", "h": "The cheapest plan can leave you paying."},
+{"l": "E", "s": "insurance, scams and protecting yourself", "t": "Why young drivers pay more", "h": "Insurers price risk, not fairness."},
+{"l": "E", "s": "insurance, scams and protecting yourself", "t": "Claims and your rate", "h": "A small claim can cost more than it pays."},
+{"l": "E", "s": "insurance, scams and protecting yourself", "t": "Phishing", "h": "A real bank never asks for your code."},
+{"l": "E", "s": "insurance, scams and protecting yourself", "t": "Fake check scams", "h": "If they send a check and ask for money back, it’s a scam."},
+{"l": "E", "s": "insurance, scams and protecting yourself", "t": "Job scams", "h": "A job that asks you to pay first isn’t a job."},
+{"l": "E", "s": "insurance, scams and protecting yourself", "t": "Marketplace scams", "h": "Meet in public and never pay in gift cards."},
+{"l": "E", "s": "insurance, scams and protecting yourself", "t": "Gift cards as payment", "h": "Only scammers ask to be paid in gift cards."},
+{"l": "E", "s": "insurance, scams and protecting yourself", "t": "Fake caller ID", "h": "Your phone can show a number that isn’t real."},
+{"l": "E", "s": "insurance, scams and protecting yourself", "t": "Package text scams", "h": "That delivery text might not be a delivery."},
+{"l": "E", "s": "insurance, scams and protecting yourself", "t": "Password managers", "h": "One strong password beats forty weak ones."},
+{"l": "E", "s": "insurance, scams and protecting yourself", "t": "Two-factor login", "h": "A stolen password isn’t enough."},
+{"l": "E", "s": "insurance, scams and protecting yourself", "t": "Public wifi", "h": "Free wifi isn’t free of risk."},
+{"l": "E", "s": "insurance, scams and protecting yourself", "t": "After a data breach", "h": "When a company gets hacked, do this first."},
+{"l": "E", "s": "insurance, scams and protecting yourself", "t": "Signs of identity theft", "h": "The first sign is usually a bill you don’t know."},
+{"l": "E", "s": "insurance, scams and protecting yourself", "t": "Reporting card fraud fast", "h": "Report a fake charge quickly and you’re usually protected."},
+{"l": "E", "s": "insurance, scams and protecting yourself", "t": "Debit versus credit for safety", "h": "Use credit when you want a buffer."},
+{"l": "E", "s": "insurance, scams and protecting yourself", "t": "Payment app scams", "h": "Sending money to a stranger can’t be undone."},
+{"l": "E", "s": "insurance, scams and protecting yourself", "t": "Crypto scams", "h": "Guaranteed returns means guaranteed trouble."},
+{"l": "E", "s": "insurance, scams and protecting yourself", "t": "Get-rich-quick courses", "h": "Ask how they actually make their money."},
+{"l": "E", "s": "insurance, scams and protecting yourself", "t": "MLMs", "h": "Look at what the average person makes."},
+{"l": "E", "s": "insurance, scams and protecting yourself", "t": "Subscription traps", "h": "Free trials are built to be forgotten."},
+{"l": "E", "s": "insurance, scams and protecting yourself", "t": "The fine print", "h": "The part you skip is the part that matters."},
+{"l": "E", "s": "insurance, scams and protecting yourself", "t": "Unclaimed money", "h": "Governments hold money that belongs to people."},
+{"l": "E", "s": "insurance, scams and protecting yourself", "t": "Itemized bills", "h": "You can ask for the bill line by line."},
+{"l": "E", "s": "insurance, scams and protecting yourself", "t": "Who gets what", "h": "If you don’t decide, the state does."},
+{"l": "E", "s": "insurance, scams and protecting yourself", "t": "Papers you can’t replace", "h": "Keep copies of the papers you can’t replace."},
+{"l": "E", "s": "how everyday things work", "t": "Gas prices", "h": "Two stations on one street, two different prices."},
+{"l": "E", "s": "how everyday things work", "t": "A card swipe", "h": "Your swipe goes through more companies than you think."},
+{"l": "E", "s": "how everyday things work", "t": "Store layouts", "h": "The store layout is a plan."},
+{"l": "E", "s": "how everyday things work", "t": "Shrinkflation", "h": "The price stayed the same. The package didn’t."},
+{"l": "E", "s": "how everyday things work", "t": "Charm pricing", "h": "Nine ninety-nine is built to feel like nine."},
+{"l": "E", "s": "how everyday things work", "t": "Sale prices", "h": "The crossed-out price may never have been real."},
+{"l": "E", "s": "how everyday things work", "t": "How coupons work", "h": "Someone pays for every coupon, and it isn’t you."},
+{"l": "E", "s": "how everyday things work", "t": "Big store buying power", "h": "Big stores pay less because they buy more."},
+{"l": "E", "s": "how everyday things work", "t": "Loss leaders", "h": "Some items are sold cheap to get you in the door."},
+{"l": "E", "s": "how everyday things work", "t": "Airline prices", "h": "Two people on one flight, two different prices."},
+{"l": "E", "s": "how everyday things work", "t": "Hotel deposit holds", "h": "A hold on your card isn’t a charge."},
+{"l": "E", "s": "how everyday things work", "t": "Surge pricing", "h": "The price goes up when drivers get scarce."},
+{"l": "E", "s": "how everyday things work", "t": "Free apps", "h": "If an app is free, look at how it makes money."},
+{"l": "E", "s": "how everyday things work", "t": "How a search engine pays for itself", "h": "A free search is an ad auction."},
+{"l": "E", "s": "how everyday things work", "t": "How GPS works", "h": "Your phone listens to satellites. It never talks to them."},
+{"l": "E", "s": "how everyday things work", "t": "How wifi works", "h": "Wifi is a radio your router talks on."},
+{"l": "E", "s": "how everyday things work", "t": "Chip cards", "h": "The chip makes a one-time code for every purchase."},
+{"l": "E", "s": "how everyday things work", "t": "QR codes", "h": "A QR code is just a link in a square."},
+{"l": "E", "s": "how everyday things work", "t": "How a microwave heats food", "h": "It shakes the water in your food."},
+{"l": "E", "s": "how everyday things work", "t": "How a refrigerator works", "h": "A fridge doesn’t make cold. It moves heat out."},
+{"l": "E", "s": "how everyday things work", "t": "How a thermostat works", "h": "The thermostat just turns things on and off."},
+{"l": "E", "s": "how everyday things work", "t": "How a dishwasher cleans", "h": "Your dishwasher wants dirty dishes."},
+{"l": "E", "s": "how everyday things work", "t": "Your electric bill", "h": "You pay for energy over time, not for power."},
+{"l": "E", "s": "how everyday things work", "t": "Standby power", "h": "Off doesn’t always mean off."},
+{"l": "E", "s": "how everyday things work", "t": "How a water heater works", "h": "Your water heater keeps a tank hot all day."},
+{"l": "E", "s": "how everyday things work", "t": "How a car engine works", "h": "An engine is controlled explosions in a loop."},
+{"l": "E", "s": "how everyday things work", "t": "How brakes stop a car", "h": "Your brakes turn motion into heat."},
+{"l": "E", "s": "how everyday things work", "t": "Electric versus gas cars", "h": "One car burns fuel. The other stores power."},
+{"l": "E", "s": "how everyday things work", "t": "How tires grip", "h": "Your whole car sits on four patches the size of your hand."},
+{"l": "E", "s": "how everyday things work", "t": "How a plane stays up", "h": "A wing is shaped to push air down."},
+{"l": "E", "s": "how everyday things work", "t": "How a package reaches you", "h": "Your package took a trip you never see."},
+{"l": "E", "s": "how everyday things work", "t": "Farm to shelf", "h": "The food in your cart took a long road."},
+{"l": "E", "s": "how everyday things work", "t": "Food cost on a plate", "h": "Every plate has a cost before it has a price."},
+{"l": "E", "s": "how everyday things work", "t": "The expo", "h": "One person decides when the plate leaves the kitchen."},
+{"l": "E", "s": "how everyday things work", "t": "How rent is set", "h": "Rent is priced on what the next person will pay."},
+{"l": "E", "s": "how everyday things work", "t": "The order a house is built", "h": "A house goes up in a strict order."},
+{"l": "E", "s": "how everyday things work", "t": "Insulation", "h": "Insulation doesn’t make heat. It slows it down."},
+{"l": "E", "s": "how everyday things work", "t": "A breaker", "h": "The breaker trips so the wire doesn’t burn."},
+{"l": "E", "s": "how everyday things work", "t": "The curve under a sink", "h": "That curved pipe stops the smell."},
+{"l": "E", "s": "how everyday things work", "t": "Paint color", "h": "The same paint looks different at home."},
+{"l": "E", "s": "how everyday things work", "t": "Concrete", "h": "Concrete doesn’t dry. It reacts."},
+{"l": "E", "s": "how everyday things work", "t": "What holds a deck up", "h": "A deck is held up by what you don’t see."},
+{"l": "E", "s": "how everyday things work", "t": "Smoke detectors", "h": "A smoke detector has an expiration date."},
+{"l": "E", "s": "how everyday things work", "t": "Bluetooth", "h": "Bluetooth is a short-range handshake."},
+{"l": "E", "s": "how everyday things work", "t": "Vending machines", "h": "The machine counts what you put in."},
+{"l": "E", "s": "how everyday things work", "t": "The lottery", "h": "A ticket buys you a very small chance."},
+{"l": "E", "s": "how everyday things work", "t": "How a casino makes money", "h": "The games are built so the house wins over time."},
+{"l": "E", "s": "how everyday things work", "t": "Subscriptions", "h": "Subscriptions make money from the ones you forget."},
+{"l": "E", "s": "how everyday things work", "t": "Drink profit at restaurants", "h": "The drink is where the profit lives."},
+{"l": "E", "s": "how everyday things work", "t": "How an ATM knows it’s you", "h": "Your card and your PIN are two separate checks."},
+{"l": "E", "s": "business and side income", "t": "An LLC", "h": "An LLC puts a wall between your business and your life."},
+{"l": "E", "s": "business and side income", "t": "Sole proprietor", "h": "You’re already a business the day you get paid."},
+{"l": "E", "s": "business and side income", "t": "A business account", "h": "Keep business money in its own account."},
+{"l": "E", "s": "business and side income", "t": "Invoices", "h": "Send the invoice the same day."},
+{"l": "E", "s": "business and side income", "t": "Deposits", "h": "Take a deposit before you start."},
+{"l": "E", "s": "business and side income", "t": "Quote versus estimate", "h": "An estimate is a guess. A quote is a promise."},
+{"l": "E", "s": "business and side income", "t": "Pricing your work", "h": "Price the job, not your hours."},
+{"l": "E", "s": "business and side income", "t": "Hourly versus by the job", "h": "Be faster and get paid less, or price the job."},
+{"l": "E", "s": "business and side income", "t": "Markup", "h": "Markup isn’t stealing. It covers the risk."},
+{"l": "E", "s": "business and side income", "t": "Markup versus margin", "h": "Markup and margin are not the same number."},
+{"l": "E", "s": "business and side income", "t": "Cash flow", "h": "Profit on paper can still leave you broke."},
+{"l": "E", "s": "business and side income", "t": "Overhead", "h": "The costs that don’t stop when the work does."},
+{"l": "E", "s": "business and side income", "t": "Break-even", "h": "Know the number you need before you earn a dollar."},
+{"l": "E", "s": "business and side income", "t": "Customers who ask for discounts", "h": "A discount is a choice, not a rule."},
+{"l": "E", "s": "business and side income", "t": "Late-paying customers", "h": "Payment terms are your decision."},
+{"l": "E", "s": "business and side income", "t": "Contracts", "h": "Write it down before you start."},
+{"l": "E", "s": "business and side income", "t": "Hiring an insured contractor", "h": "Ask if they’re insured before they start."},
+{"l": "E", "s": "business and side income", "t": "Selling a service versus a product", "h": "A service costs you time. A product costs you stock."},
+{"l": "E", "s": "business and side income", "t": "Referrals", "h": "Your best salesperson is last week’s customer."},
+{"l": "E", "s": "business and side income", "t": "Reviews", "h": "One review can win the next job."},
+{"l": "E", "s": "business and side income", "t": "The cheapest bid", "h": "The cheapest price attracts the hardest customers."},
+{"l": "E", "s": "business and side income", "t": "Saying no to a bad customer", "h": "Some jobs cost more than they pay."},
+{"l": "E", "s": "business and side income", "t": "Setting aside tax money", "h": "Set aside part of every side payment."},
+{"l": "E", "s": "business and side income", "t": "Receipts", "h": "Take a photo of every receipt."},
+{"l": "E", "s": "business and side income", "t": "Mileage", "h": "The drive to the job can be tracked."},
+{"l": "E", "s": "business and side income", "t": "Reselling", "h": "Buying low and selling high isn’t luck. It’s research."},
+{"l": "E", "s": "business and side income", "t": "Selling what you know", "h": "Your everyday skill is someone’s problem."},
+{"l": "E", "s": "business and side income", "t": "Check the name", "h": "Check the business name before you print the shirt."},
+{"l": "E", "s": "business and side income", "t": "More than one income", "h": "Two small incomes survive when one fails."},
+{"l": "E", "s": "business and side income", "t": "When to hire help", "h": "Hire when your time is worth more than their pay."},
+{"l": "E", "s": "work and pay", "t": "How raises get decided", "h": "Raises go to the people who ask with proof."},
+{"l": "E", "s": "work and pay", "t": "Hourly versus salary", "h": "Salary can mean more hours for the same pay."},
+{"l": "E", "s": "work and pay", "t": "Overtime", "h": "Know when your time should pay more."},
+{"l": "E", "s": "work and pay", "t": "Tipped wages", "h": "A tipped job can have a lower base wage."},
+{"l": "E", "s": "work and pay", "t": "Benefits", "h": "Your pay is more than your paycheck."},
+{"l": "E", "s": "work and pay", "t": "Negotiating an offer", "h": "The first number is where the conversation starts."},
+{"l": "E", "s": "work and pay", "t": "Asking for a raise", "h": "Bring a list, not a feeling."},
+{"l": "E", "s": "work and pay", "t": "Learn the next station", "h": "Learn the next job and you can ask for it."},
+{"l": "E", "s": "work and pay", "t": "Promotion versus raise", "h": "A new title doesn’t always mean more pay."},
+{"l": "E", "s": "work and pay", "t": "Paid time off", "h": "Time off is part of your pay."},
+{"l": "E", "s": "work and pay", "t": "Your rights at work", "h": "Some things your boss can’t ask of you."},
+{"l": "E", "s": "work and pay", "t": "At-will employment", "h": "Most jobs can end without a reason."},
+{"l": "E", "s": "work and pay", "t": "Unemployment benefits", "h": "You paid in before you needed it."},
+{"l": "E", "s": "work and pay", "t": "Reading an offer letter", "h": "The offer letter is the deal."},
+{"l": "E", "s": "work and pay", "t": "Gig work versus a job", "h": "A gig gives you freedom and takes the benefits."},
+{"l": "E", "s": "work and pay", "t": "Switching jobs for pay", "h": "The fastest raise can be a new job."},
+{"l": "E", "s": "work and pay", "t": "A brag list", "h": "Write down your wins as they happen."},
+{"l": "E", "s": "work and pay", "t": "Talking about pay", "h": "Talking about pay is usually legal."},
+{"l": "E", "s": "work and pay", "t": "Skills that raise your pay", "h": "Learn the skill that’s hard to replace."},
+{"l": "E", "s": "work and pay", "t": "Your real hourly pay", "h": "Your real hourly pay includes the drive."},
+{"l": "T", "s": "money mindset", "t": "A floor and no ceiling", "h": "There’s a floor to saving. There’s no ceiling to earning."},
+{"l": "T", "s": "money mindset", "t": "Money as a tool", "h": "Money is a tool. Ask what it’s building."},
+{"l": "T", "s": "money mindset", "t": "Spend on what pays back", "h": "Spend on things that pay you back."},
+{"l": "T", "s": "money mindset", "t": "Rich versus wealthy", "h": "Rich is what you spend. Wealthy is what you keep."},
+{"l": "T", "s": "money mindset", "t": "Assets versus liabilities", "h": "Does it put money in your pocket or take it out?"},
+{"l": "T", "s": "money mindset", "t": "Your first thousand", "h": "The first thousand teaches you the most."},
+{"l": "T", "s": "money mindset", "t": "Avoiding money talk", "h": "People who avoid money talk stay where they are."},
+{"l": "T", "s": "money mindset", "t": "Price versus cost", "h": "Price is what you pay. Cost is what you give up."},
+{"l": "T", "s": "money mindset", "t": "Cheap tools", "h": "The cheap tool costs you twice."},
+{"l": "T", "s": "money mindset", "t": "Paying for speed", "h": "Pay money to save time, when your time is worth more."},
+{"l": "T", "s": "money mindset", "t": "A raise only helps if spending stays put", "h": "More income helps only if your spending doesn’t follow it."},
+{"l": "T", "s": "money mindset", "t": "Lifestyle creep", "h": "Your spending grows to match your paycheck unless you stop it."},
+{"l": "T", "s": "money mindset", "t": "Say yes to the right things", "h": "You don’t need to say no to everything. Say yes to the right ones."},
+{"l": "T", "s": "money mindset", "t": "Spending for an audience", "h": "Most people you’re impressing aren’t thinking about you."},
+{"l": "T", "s": "money mindset", "t": "Buy the car after the income", "h": "Buy the car after the income, not before."},
+{"l": "T", "s": "money mindset", "t": "Quiet wealth", "h": "The wealth you can’t see is the real wealth."},
+{"l": "T", "s": "money mindset", "t": "Trend, not score", "h": "Check your money like a trend, not a score."},
+{"l": "T", "s": "money mindset", "t": "Savings need a job", "h": "Money with no job gets spent."},
+{"l": "T", "s": "money mindset", "t": "Fear and the numbers", "h": "Fear makes you hide from your own numbers."},
+{"l": "T", "s": "money mindset", "t": "Open the app", "h": "Looking at your balance is step one."},
+{"l": "T", "s": "money mindset", "t": "Debt magnifies", "h": "Debt magnifies whatever you do with it."},
+{"l": "T", "s": "money mindset", "t": "Selling your time has a limit", "h": "There are only so many hours to sell."},
+{"l": "T", "s": "money mindset", "t": "Skill stacking", "h": "Two skills together are rarer than one great skill."},
+{"l": "T", "s": "money mindset", "t": "Invest in yourself", "h": "The best investment you control is you."},
+{"l": "T", "s": "money mindset", "t": "Know your enough", "h": "Know what enough is, or you’ll never reach it."},
+{"l": "T", "s": "money mindset", "t": "Knowing isn’t doing", "h": "Knowing about money doesn’t build any."},
+{"l": "T", "s": "money mindset", "t": "Automate it", "h": "Automate the choice so you don’t have to be strong."},
+{"l": "T", "s": "money mindset", "t": "Boring years", "h": "Wealth looks boring while it’s being built."},
+{"l": "T", "s": "money mindset", "t": "Fast money", "h": "If it’s fast, ask who’s losing."},
+{"l": "T", "s": "money mindset", "t": "A real deal", "h": "It isn’t a deal if you wouldn’t have bought it."},
+{"l": "T", "s": "money mindset", "t": "Sale psychology", "h": "A sale is built to make you buy sooner."},
+{"l": "T", "s": "money mindset", "t": "Plan your fun", "h": "Plan your fun so it doesn’t sneak up on you."},
+{"l": "T", "s": "money mindset", "t": "Who you ask", "h": "Your money ceiling is often who you talk to."},
+{"l": "T", "s": "money mindset", "t": "Ask what it pays", "h": "Learn what a path pays before you commit to it."},
+{"l": "T", "s": "money mindset", "t": "Spend without guilt", "h": "Spend on what builds your life and skip the guilt."},
+{"l": "T", "s": "money mindset", "t": "Cheap mistakes", "h": "Make your money mistakes while the numbers are small."},
+{"l": "T", "s": "money mindset", "t": "Waiting a year", "h": "Waiting for the perfect time costs you a year."},
+{"l": "T", "s": "money mindset", "t": "Own something", "h": "Own something, even something small."},
+{"l": "T", "s": "money mindset", "t": "Get paid when it works", "h": "Get paid when it works, not just when you show up."},
+{"l": "T", "s": "money mindset", "t": "Busy isn’t paid", "h": "Being busy and being paid are different things."},
+{"l": "T", "s": "money mindset", "t": "Opportunity cost", "h": "Every yes costs a no."},
+{"l": "T", "s": "money mindset", "t": "If you can explain it, you can sell it", "h": "If you can explain it, you can sell it."},
+{"l": "T", "s": "money mindset", "t": "Track it", "h": "What you track, you can change."},
+{"l": "T", "s": "money mindset", "t": "A number for more", "h": "Chasing more without a number is a treadmill."},
+{"l": "T", "s": "money mindset", "t": "Money doesn’t fix you", "h": "Money makes you more of who you already are."},
+{"l": "T", "s": "habits and discipline", "t": "Make it obvious", "h": "Put it where you can’t miss it."},
+{"l": "T", "s": "habits and discipline", "t": "Make it easy", "h": "If it takes ten steps, you won’t do it."},
+{"l": "T", "s": "habits and discipline", "t": "Habit stacking", "h": "Attach the new habit to one you already do."},
+{"l": "T", "s": "habits and discipline", "t": "Environment over willpower", "h": "Your room decides more than your mood."},
+{"l": "T", "s": "habits and discipline", "t": "Never miss twice", "h": "Miss once, fine. Miss twice, and it becomes a new habit."},
+{"l": "T", "s": "habits and discipline", "t": "Start before you’re ready", "h": "Motivation shows up after you start."},
+{"l": "T", "s": "habits and discipline", "t": "Cue and payoff", "h": "Every habit has a trigger and a payoff."},
+{"l": "T", "s": "habits and discipline", "t": "Track the habit, not the result", "h": "Track what you did, not what happened."},
+{"l": "T", "s": "habits and discipline", "t": "Streaks", "h": "A streak is a promise to your future self."},
+{"l": "T", "s": "habits and discipline", "t": "Small wins", "h": "Finish something small before noon."},
+{"l": "T", "s": "habits and discipline", "t": "Win the first hour", "h": "Win the first hour and the day follows."},
+{"l": "T", "s": "habits and discipline", "t": "Tomorrow starts tonight", "h": "Tomorrow’s you starts tonight."},
+{"l": "T", "s": "habits and discipline", "t": "Sleep is part of the work", "h": "Sleep is part of the work."},
+{"l": "T", "s": "habits and discipline", "t": "Your morning phone", "h": "Don’t hand your morning to your phone."},
+{"l": "T", "s": "habits and discipline", "t": "Friction for bad habits", "h": "Make bad habits one step harder."},
+{"l": "T", "s": "habits and discipline", "t": "Goals versus habits", "h": "Goals tell you where. Habits get you there."},
+{"l": "T", "s": "habits and discipline", "t": "Plan tomorrow tonight", "h": "Plan tomorrow tonight and you’ll start running."},
+{"l": "T", "s": "habits and discipline", "t": "Write it down", "h": "If it isn’t written down, it’s a wish."},
+{"l": "T", "s": "habits and discipline", "t": "The done list", "h": "End the day with what you did, not what’s left."},
+{"l": "T", "s": "habits and discipline", "t": "Weekly review", "h": "Ten minutes a week fixes the month."},
+{"l": "T", "s": "habits and discipline", "t": "Rules over decisions", "h": "Make a rule once so you don’t decide again."},
+{"l": "T", "s": "habits and discipline", "t": "If-then plans", "h": "Decide what you’ll do before the moment comes."},
+{"l": "T", "s": "habits and discipline", "t": "Motivation and systems", "h": "Motivation starts it. Systems finish it."},
+{"l": "T", "s": "habits and discipline", "t": "Boring consistency", "h": "Boring beats exciting every time."},
+{"l": "T", "s": "habits and discipline", "t": "Small and daily", "h": "Small and daily beats big and rare."},
+{"l": "T", "s": "habits and discipline", "t": "Measure weekly", "h": "Measure the week, not the day."},
+{"l": "T", "s": "habits and discipline", "t": "Done beats perfect", "h": "Done beats perfect, every week."},
+{"l": "T", "s": "habits and discipline", "t": "A bad day still counts", "h": "A bad day done badly still counts."},
+{"l": "T", "s": "habits and discipline", "t": "A check mark", "h": "A simple check mark keeps you honest."},
+{"l": "T", "s": "habits and discipline", "t": "Tell one person", "h": "Tell one person what you’re doing."},
+{"l": "T", "s": "habits and discipline", "t": "Put money behind it", "h": "Put money behind your promise."},
+{"l": "T", "s": "habits and discipline", "t": "Pair need with want", "h": "Pair what you need with what you want."},
+{"l": "T", "s": "habits and discipline", "t": "Reward right away", "h": "Reward the habit right after it."},
+{"l": "T", "s": "habits and discipline", "t": "Your circle’s habits", "h": "You pick up the habits of who you’re around."},
+{"l": "T", "s": "habits and discipline", "t": "One bad habit first", "h": "Quit one thing before you add five."},
+{"l": "T", "s": "habits and discipline", "t": "Wait ten minutes", "h": "Wait ten minutes before you give in."},
+{"l": "T", "s": "habits and discipline", "t": "Find the trigger", "h": "Find what sets off the habit."},
+{"l": "T", "s": "habits and discipline", "t": "Stress habits", "h": "What do you reach for when you’re stressed?"},
+{"l": "T", "s": "habits and discipline", "t": "Hard thing at peak energy", "h": "Do the hard thing when your energy is highest."},
+{"l": "T", "s": "habits and discipline", "t": "Habit before mood", "h": "Do it on the days you don’t feel like it."},
+{"l": "T", "s": "habits and discipline", "t": "Stop while it’s easy", "h": "Stop while it’s still easy to start tomorrow."},
+{"l": "T", "s": "habits and discipline", "t": "Restart small", "h": "After a break, restart small, not big."},
+{"l": "T", "s": "habits and discipline", "t": "One at a time", "h": "Start with one habit, not five."},
+{"l": "T", "s": "habits and discipline", "t": "Standards", "h": "Set a minimum, not a mood."},
+{"l": "T", "s": "habits and discipline", "t": "Your week shows who you are", "h": "Look at your week. That’s who you are."},
+{"l": "T", "s": "focus and attention", "t": "Single-tasking", "h": "Doing two things at once means doing both worse."},
+{"l": "T", "s": "focus and attention", "t": "Phone in another room", "h": "Put your phone in another room, not just face down."},
+{"l": "T", "s": "focus and attention", "t": "Notifications", "h": "Every ping is someone else’s priority."},
+{"l": "T", "s": "focus and attention", "t": "Deep work blocks", "h": "Two quiet hours beat a busy day."},
+{"l": "T", "s": "focus and attention", "t": "Hard thing first", "h": "Do the hardest thing before it gets loud."},
+{"l": "T", "s": "focus and attention", "t": "Time boxing", "h": "Give the task a start and a stop."},
+{"l": "T", "s": "focus and attention", "t": "Work in sprints", "h": "Twenty-five minutes on, five off."},
+{"l": "T", "s": "focus and attention", "t": "Scrolling isn’t rest", "h": "Scrolling feels like rest. It isn’t."},
+{"l": "T", "s": "focus and attention", "t": "Apps built to keep you", "h": "The feed is built so you never reach the end."},
+{"l": "T", "s": "focus and attention", "t": "Boredom", "h": "Boredom is where ideas start."},
+{"l": "T", "s": "focus and attention", "t": "Close the tabs", "h": "Close every tab you aren’t using."},
+{"l": "T", "s": "focus and attention", "t": "A clear desk", "h": "A clear desk gives your mind room."},
+{"l": "T", "s": "focus and attention", "t": "Not multitasking", "h": "You’re not multitasking. You’re switching."},
+{"l": "T", "s": "focus and attention", "t": "Switching costs", "h": "Every switch costs you time to get back."},
+{"l": "T", "s": "focus and attention", "t": "Distraction list", "h": "Write the distraction down and get back to work."},
+{"l": "T", "s": "focus and attention", "t": "Attention is the asset", "h": "Your attention is your most valuable thing."},
+{"l": "T", "s": "focus and attention", "t": "Meetings", "h": "Ask if the meeting could be a message."},
+{"l": "T", "s": "focus and attention", "t": "One screen", "h": "One screen, one task."},
+{"l": "T", "s": "focus and attention", "t": "Wait without your phone", "h": "Wait in line without your phone for one week."},
+{"l": "T", "s": "focus and attention", "t": "Ten pages a day", "h": "Read ten pages a day."},
+{"l": "T", "s": "focus and attention", "t": "Rest on purpose", "h": "Rest on purpose or you’ll be forced to."},
+{"l": "T", "s": "focus and attention", "t": "Walk when stuck", "h": "Walk when you’re stuck."},
+{"l": "T", "s": "focus and attention", "t": "Get it out of your head", "h": "Get it out of your head and onto paper."},
+{"l": "T", "s": "focus and attention", "t": "Energy, not just time", "h": "Manage your energy, not just your hours."},
+{"l": "T", "s": "focus and attention", "t": "Know your best two hours", "h": "Know your best two hours of the day."},
+{"l": "T", "s": "focus and attention", "t": "Starting is the hard part", "h": "The first five minutes are the hardest."},
+{"l": "T", "s": "focus and attention", "t": "Shrink the task", "h": "You’re not lazy. The task feels too big."},
+{"l": "T", "s": "focus and attention", "t": "Fear behind procrastination", "h": "We put off what we’re afraid to do badly."},
+{"l": "T", "s": "focus and attention", "t": "Define done", "h": "Know what done looks like before you start."},
+{"l": "T", "s": "focus and attention", "t": "Batching", "h": "Do the same kind of task together."},
+{"l": "T", "s": "focus and attention", "t": "Email twice a day", "h": "Check email twice a day, not all day."},
+{"l": "T", "s": "focus and attention", "t": "Busy versus productive", "h": "Looking busy isn’t the same as moving."},
+{"l": "T", "s": "focus and attention", "t": "Do not disturb", "h": "Turn on Do Not Disturb before you start."},
+{"l": "T", "s": "focus and attention", "t": "A first-line rule", "h": "Decide your one task before you open your phone."},
+{"l": "T", "s": "focus and attention", "t": "One goal", "h": "One goal beats five."},
+{"l": "T", "s": "decisions and thinking errors", "t": "Big choices early", "h": "Make the big choice early in the day."},
+{"l": "T", "s": "decisions and thinking errors", "t": "Two-way doors", "h": "Some decisions can be undone. Make those fast."},
+{"l": "T", "s": "decisions and thinking errors", "t": "Regret not trying", "h": "Ask what you’d regret not trying."},
+{"l": "T", "s": "decisions and thinking errors", "t": "Ten, ten, ten", "h": "How will it feel in ten minutes, ten months, ten years?"},
+{"l": "T", "s": "decisions and thinking errors", "t": "Sleep on it", "h": "Sleep on it before you sign."},
+{"l": "T", "s": "decisions and thinking errors", "t": "Confirmation bias", "h": "You look for proof that you’re right."},
+{"l": "T", "s": "decisions and thinking errors", "t": "Anchoring", "h": "The first number you hear stays in your head."},
+{"l": "T", "s": "decisions and thinking errors", "t": "Loss aversion", "h": "Losing hurts more than winning feels good."},
+{"l": "T", "s": "decisions and thinking errors", "t": "Survivorship bias", "h": "You only hear from the ones who made it."},
+{"l": "T", "s": "decisions and thinking errors", "t": "FOMO", "h": "Everyone posting wins isn’t posting their losses."},
+{"l": "T", "s": "decisions and thinking errors", "t": "The planning fallacy", "h": "Plans take longer than you think. Add the time."},
+{"l": "T", "s": "decisions and thinking errors", "t": "Hindsight", "h": "Everything looks obvious after it happens."},
+{"l": "T", "s": "decisions and thinking errors", "t": "Herd thinking", "h": "When everyone agrees, ask why."},
+{"l": "T", "s": "decisions and thinking errors", "t": "Confident isn’t correct", "h": "A confident voice isn’t proof."},
+{"l": "T", "s": "decisions and thinking errors", "t": "The gambler’s fallacy", "h": "A coin has no memory."},
+{"l": "T", "s": "decisions and thinking errors", "t": "Correlation versus cause", "h": "Two things moving together doesn’t mean one causes the other."},
+{"l": "T", "s": "decisions and thinking errors", "t": "Ask for the odds", "h": "Before you start, ask how often it works."},
+{"l": "T", "s": "decisions and thinking errors", "t": "A second opinion", "h": "Ask someone who’s actually done it."},
+{"l": "T", "s": "decisions and thinking errors", "t": "The pre-mortem", "h": "Imagine it failed. Then ask why."},
+{"l": "T", "s": "decisions and thinking errors", "t": "Inversion", "h": "Ask how to fail, then avoid that."},
+{"l": "T", "s": "decisions and thinking errors", "t": "First principles", "h": "Break it down to what’s true."},
+{"l": "T", "s": "decisions and thinking errors", "t": "A plan you’ll follow", "h": "The plan you’ll follow beats the perfect plan."},
+{"l": "T", "s": "decisions and thinking errors", "t": "Decide small things fast", "h": "Decide small things fast."},
+{"l": "T", "s": "decisions and thinking errors", "t": "Analysis paralysis", "h": "More research isn’t always more clarity."},
+{"l": "T", "s": "decisions and thinking errors", "t": "Good enough", "h": "Good enough today beats perfect never."},
+{"l": "T", "s": "decisions and thinking errors", "t": "Choice overload", "h": "Too many options and you pick nothing."},
+{"l": "T", "s": "decisions and thinking errors", "t": "Defaults", "h": "Defaults decide more than you think."},
+{"l": "T", "s": "decisions and thinking errors", "t": "Angry decisions", "h": "Never decide at your angriest."},
+{"l": "T", "s": "decisions and thinking errors", "t": "Tired decisions", "h": "Don’t make big calls when you’re tired."},
+{"l": "T", "s": "decisions and thinking errors", "t": "Your gut", "h": "Your gut is experience, if you have experience."},
+{"l": "T", "s": "decisions and thinking errors", "t": "Write both sides", "h": "Write both sides on paper."},
+{"l": "T", "s": "decisions and thinking errors", "t": "Give it a date", "h": "Give the decision a date."},
+{"l": "T", "s": "decisions and thinking errors", "t": "Know what you won’t trade", "h": "Know what you won’t trade."},
+{"l": "T", "s": "decisions and thinking errors", "t": "Not deciding", "h": "Not deciding is also a decision."},
+{"l": "T", "s": "decisions and thinking errors", "t": "A wrong call", "h": "A wrong call is tuition."},
+{"l": "T", "s": "decisions and thinking errors", "t": "Learn from failures", "h": "Read about the failures, not just the wins."},
+{"l": "T", "s": "decisions and thinking errors", "t": "Risk versus ruin", "h": "Take risks you can survive."},
+{"l": "T", "s": "decisions and thinking errors", "t": "Small bets", "h": "Test small before you go big."},
+{"l": "T", "s": "decisions and thinking errors", "t": "The worst case", "h": "Ask what the worst case is. Can you live with it?"},
+{"l": "T", "s": "decisions and thinking errors", "t": "Time horizon", "h": "Judge it over years, not days."},
+{"l": "T", "s": "decisions and thinking errors", "t": "Your information diet", "h": "What you consume shapes what you decide."},
+{"l": "T", "s": "decisions and thinking errors", "t": "Who’s giving advice", "h": "Don’t take advice from someone who doesn’t have what you want."},
+{"l": "T", "s": "decisions and thinking errors", "t": "Changing your mind", "h": "Changing your mind isn’t weak."},
+{"l": "T", "s": "decisions and thinking errors", "t": "Don’t defend a bad call", "h": "Don’t defend a bad call. Fix it."},
+{"l": "T", "s": "decisions and thinking errors", "t": "Better questions", "h": "Better questions make better decisions."},
+{"l": "T", "s": "work, career and ambition", "t": "Do the job above yours", "h": "Do the job above yours before you get it."},
+{"l": "T", "s": "work, career and ambition", "t": "Reliable", "h": "Reliable gets the next opportunity."},
+{"l": "T", "s": "work, career and ambition", "t": "Be the finisher", "h": "Be the one who finishes."},
+{"l": "T", "s": "work, career and ambition", "t": "Help your boss win", "h": "Make your boss’s job easier."},
+{"l": "T", "s": "work, career and ambition", "t": "Ask for more", "h": "Ask for more responsibility before you ask for more pay."},
+{"l": "T", "s": "work, career and ambition", "t": "Know what your boss values", "h": "Learn what your boss is measured on."},
+{"l": "T", "s": "work, career and ambition", "t": "Make your work visible", "h": "Work nobody knows about doesn’t get rewarded."},
+{"l": "T", "s": "work, career and ambition", "t": "Skills over titles", "h": "A title can be taken. A skill can’t."},
+{"l": "T", "s": "work, career and ambition", "t": "Learn from the best in the room", "h": "Stand near the best and watch."},
+{"l": "T", "s": "work, career and ambition", "t": "I’ll figure it out", "h": "‘I’ll figure it out’ beats ‘that’s not my job.’"},
+{"l": "T", "s": "work, career and ambition", "t": "Solve, don’t report", "h": "Bring a solution with the problem."},
+{"l": "T", "s": "work, career and ambition", "t": "Be the person people ask", "h": "Be the person people ask."},
+{"l": "T", "s": "work, career and ambition", "t": "Ten minutes with a mentor", "h": "Ask one person you respect for ten minutes."},
+{"l": "T", "s": "work, career and ambition", "t": "Useful before asking", "h": "Be useful before you ask."},
+{"l": "T", "s": "work, career and ambition", "t": "Reputation", "h": "Your reputation works while you sleep."},
+{"l": "T", "s": "work, career and ambition", "t": "Steady beats bursts", "h": "Steady effort beats short bursts."},
+{"l": "T", "s": "work, career and ambition", "t": "First jobs", "h": "Your first jobs are tuition that pays you."},
+{"l": "T", "s": "work, career and ambition", "t": "Every job teaches", "h": "Every job teaches something you can use."},
+{"l": "T", "s": "work, career and ambition", "t": "A busy shift", "h": "A busy shift teaches things a classroom can’t."},
+{"l": "T", "s": "work, career and ambition", "t": "Quit well", "h": "Leave on good terms."},
+{"l": "T", "s": "work, career and ambition", "t": "When to leave", "h": "If you’ve stopped learning, start looking."},
+{"l": "T", "s": "work, career and ambition", "t": "Comfort trap", "h": "Comfort can be the reason you stay stuck."},
+{"l": "T", "s": "work, career and ambition", "t": "Wanting more", "h": "Wanting more isn’t greedy."},
+{"l": "T", "s": "work, career and ambition", "t": "A big goal in steps", "h": "Break the big goal into a Tuesday."},
+{"l": "T", "s": "work, career and ambition", "t": "Plan 90 days", "h": "Plan 90 days, not ten years."},
+{"l": "T", "s": "work, career and ambition", "t": "Be a beginner again", "h": "Be willing to start at the bottom of something new."},
+{"l": "T", "s": "work, career and ambition", "t": "Share credit", "h": "Share credit and people want to work with you."},
+{"l": "T", "s": "work, career and ambition", "t": "Own mistakes at work", "h": "Own the mistake first."},
+{"l": "T", "s": "work, career and ambition", "t": "Ask for feedback", "h": "Ask for feedback before it’s handed to you."},
+{"l": "T", "s": "work, career and ambition", "t": "Handling criticism", "h": "Take the useful part and leave the rest."},
+{"l": "T", "s": "work, career and ambition", "t": "Work smarter", "h": "Working smarter means knowing what to work on."},
+{"l": "T", "s": "work, career and ambition", "t": "Work that pays more than once", "h": "Look for work that pays you more than once."},
+{"l": "T", "s": "work, career and ambition", "t": "A side project", "h": "A side project is a safety net you build yourself."},
+{"l": "T", "s": "work, career and ambition", "t": "Your own thing", "h": "Build something that’s yours, even on the side."},
+{"l": "T", "s": "work, career and ambition", "t": "Know your value", "h": "Know what the market pays for what you do."},
+{"l": "T", "s": "work, career and ambition", "t": "Compare skills, not pay", "h": "Compare skills, not paychecks."},
+{"l": "T", "s": "work, career and ambition", "t": "A results resume", "h": "Say what you changed, not what you did."},
+{"l": "T", "s": "work, career and ambition", "t": "Interview stories", "h": "Prepare three stories."},
+{"l": "T", "s": "work, career and ambition", "t": "Learn the business", "h": "Know how your company makes money."},
+{"l": "T", "s": "work, career and ambition", "t": "Think like an owner", "h": "Think like an owner, whatever your title."},
+{"l": "T", "s": "standards, relationships and ego", "t": "Your standards", "h": "Your standards decide what shows up."},
+{"l": "T", "s": "standards, relationships and ego", "t": "Raise your floor", "h": "Raise the lowest thing you’ll accept."},
+{"l": "T", "s": "standards, relationships and ego", "t": "Who gets your time", "h": "Be picky about who gets your time."},
+{"l": "T", "s": "standards, relationships and ego", "t": "Your closest people", "h": "You start to look like the people you’re around most."},
+{"l": "T", "s": "standards, relationships and ego", "t": "Energy drainers", "h": "Some people cost you more than they give."},
+{"l": "T", "s": "standards, relationships and ego", "t": "Friends who clap", "h": "Keep friends who’re glad when you win."},
+{"l": "T", "s": "standards, relationships and ego", "t": "Boundaries", "h": "A boundary is a rule for you, not a wall for them."},
+{"l": "T", "s": "standards, relationships and ego", "t": "Saying no kindly", "h": "You can say no without a speech."},
+{"l": "T", "s": "standards, relationships and ego", "t": "A real apology", "h": "A real apology has no ‘but’."},
+{"l": "T", "s": "standards, relationships and ego", "t": "Listening", "h": "Listen to learn, not to answer."},
+{"l": "T", "s": "standards, relationships and ego", "t": "Confidence versus ego", "h": "Confidence listens. Ego defends."},
+{"l": "T", "s": "standards, relationships and ego", "t": "Right versus winning", "h": "You can be right and still lose the deal."},
+{"l": "T", "s": "standards, relationships and ego", "t": "Pride and asking", "h": "Pride keeps you from asking."},
+{"l": "T", "s": "standards, relationships and ego", "t": "Ask for help early", "h": "Ask for help earlier than you want to."},
+{"l": "T", "s": "standards, relationships and ego", "t": "Admit what you don’t know", "h": "Say ‘I don’t know’ and learn faster."},
+{"l": "T", "s": "standards, relationships and ego", "t": "Humble work", "h": "Do the small jobs well."},
+{"l": "T", "s": "standards, relationships and ego", "t": "Other people’s wins", "h": "Someone else’s win doesn’t take from yours."},
+{"l": "T", "s": "standards, relationships and ego", "t": "Jealousy", "h": "Jealousy shows you what you want."},
+{"l": "T", "s": "standards, relationships and ego", "t": "Your word", "h": "Do what you said you’d do."},
+{"l": "T", "s": "standards, relationships and ego", "t": "Small promises", "h": "Keep small promises and people trust you with big ones."},
+{"l": "T", "s": "standards, relationships and ego", "t": "Gossip", "h": "If they gossip with you, they gossip about you."},
+{"l": "T", "s": "standards, relationships and ego", "t": "Arguments", "h": "You don’t have to win every argument."},
+{"l": "T", "s": "standards, relationships and ego", "t": "Grudges", "h": "Holding a grudge costs you energy."},
+{"l": "T", "s": "standards, relationships and ego", "t": "Taking it personally", "h": "Most criticism says more about them."},
+{"l": "T", "s": "standards, relationships and ego", "t": "Limits on loved ones", "h": "You can love someone and still limit your time."},
+{"l": "T", "s": "standards, relationships and ego", "t": "Share your goals at home", "h": "Share your goals with the people you live with."},
+{"l": "T", "s": "standards, relationships and ego", "t": "Thank people", "h": "Thank the people who got you here."},
+{"l": "T", "s": "standards, relationships and ego", "t": "Teach others", "h": "Teach what you know. It locks it in."},
+{"l": "T", "s": "standards, relationships and ego", "t": "Be generous", "h": "Be generous with what costs you little."},
+{"l": "T", "s": "standards, relationships and ego", "t": "Say it simply", "h": "Say it in one sentence."},
+{"l": "T", "s": "standards, relationships and ego", "t": "A handshake", "h": "A firm handshake takes two seconds."},
+{"l": "T", "s": "standards, relationships and ego", "t": "On time", "h": "On time means five minutes early."},
+{"l": "T", "s": "standards, relationships and ego", "t": "Manners", "h": "Good manners are free and rare."},
+{"l": "T", "s": "standards, relationships and ego", "t": "Humility and results", "h": "Let your results talk first."},
+{"l": "T", "s": "standards, relationships and ego", "t": "Character", "h": "Character is what you do when no one’s looking."},
+{"l": "T", "s": "time and priorities", "t": "If everything’s urgent", "h": "If everything’s urgent, nothing is."},
+{"l": "T", "s": "time and priorities", "t": "Urgent versus important", "h": "Urgent isn’t the same as important."},
+{"l": "T", "s": "time and priorities", "t": "Big rocks first", "h": "Put the big things in first."},
+{"l": "T", "s": "time and priorities", "t": "Your calendar tells the truth", "h": "Your calendar shows what you really care about."},
+{"l": "T", "s": "time and priorities", "t": "Protect your yes", "h": "Every no protects a yes."},
+{"l": "T", "s": "time and priorities", "t": "Time blocks", "h": "If it’s not on the calendar, it won’t happen."},
+{"l": "T", "s": "time and priorities", "t": "Plan the week", "h": "Plan the week before the week plans you."},
+{"l": "T", "s": "time and priorities", "t": "Free time", "h": "Free time doesn’t show up. You make it."},
+{"l": "T", "s": "time and priorities", "t": "168 hours", "h": "You get 168 hours a week. Where do they go?"},
+{"l": "T", "s": "time and priorities", "t": "Track your time", "h": "Track your time for one week and be surprised."},
+{"l": "T", "s": "time and priorities", "t": "The commute", "h": "Your commute is time you can use."},
+{"l": "T", "s": "time and priorities", "t": "Lunch breaks", "h": "Thirty minutes a day adds up."},
+{"l": "T", "s": "time and priorities", "t": "Five-minute gaps", "h": "Five-minute gaps are free progress."},
+{"l": "T", "s": "time and priorities", "t": "Work expands", "h": "Work expands to fill the time you give it."},
+{"l": "T", "s": "time and priorities", "t": "Shorter deadlines", "h": "Give yourself less time than you think you need."},
+{"l": "T", "s": "time and priorities", "t": "Rest versus waste", "h": "Rest refills you. Waste drains you."},
+{"l": "T", "s": "time and priorities", "t": "Time for experience", "h": "Some time you spend buys experience, not money."},
+{"l": "T", "s": "time and priorities", "t": "Sunday reset", "h": "Twenty minutes on Sunday sets the whole week."},
+{"l": "T", "s": "time and priorities", "t": "Batch errands", "h": "Do errands in one trip."},
+{"l": "T", "s": "time and priorities", "t": "Buying back time", "h": "Some things are worth paying someone else to do."},
+{"l": "T", "s": "time and priorities", "t": "A stop list", "h": "A stop list beats a to-do list."},
+{"l": "T", "s": "time and priorities", "t": "Low-value tasks", "h": "Some tasks don’t deserve to be done well."},
+{"l": "T", "s": "time and priorities", "t": "A year from now", "h": "Will this matter in a year?"},
+{"l": "T", "s": "time and priorities", "t": "The one thing", "h": "What’s the one thing that makes today a win?"},
+{"l": "T", "s": "time and priorities", "t": "Overscheduling", "h": "Leave room in your day."},
+{"l": "T", "s": "time and priorities", "t": "Add a buffer", "h": "Add a buffer to everything."},
+{"l": "T", "s": "time and priorities", "t": "Perfectionism eats time", "h": "Perfectionism is a time thief."},
+{"l": "T", "s": "time and priorities", "t": "Be clear when you’re free", "h": "Tell people when you’re available."},
+{"l": "T", "s": "time and priorities", "t": "Someday", "h": "Someday is a day that never comes."},
+{"l": "T", "s": "time and priorities", "t": "Start today", "h": "Start the thing you keep saying you’ll do."},
+{"l": "T", "s": "learning and skills", "t": "Learn by doing", "h": "You learn it when you use it."},
+{"l": "T", "s": "learning and skills", "t": "Explain it simply", "h": "If you can’t explain it simply, you don’t know it yet."},
+{"l": "T", "s": "learning and skills", "t": "Review the next day", "h": "Review what you learned the next day."},
+{"l": "T", "s": "learning and skills", "t": "Read less, apply more", "h": "One idea used beats ten ideas read."},
+{"l": "T", "s": "learning and skills", "t": "Learn in public", "h": "Share what you’re learning while you learn it."},
+{"l": "T", "s": "learning and skills", "t": "Ask why", "h": "Ask why five times."},
+{"l": "T", "s": "learning and skills", "t": "Copy the best", "h": "Copy the best first. Make it yours later."},
+{"l": "T", "s": "learning and skills", "t": "Practice the hard part", "h": "Practice the part you’re bad at."},
+{"l": "T", "s": "learning and skills", "t": "Watch one, try one", "h": "Watch one video, then try it."},
+{"l": "T", "s": "learning and skills", "t": "Communication pays everywhere", "h": "Clear communication pays in every job."},
+{"l": "T", "s": "learning and skills", "t": "Learn to sell", "h": "Every job involves selling something."},
+{"l": "T", "s": "learning and skills", "t": "Learn to write clearly", "h": "Clear writing is clear thinking."},
+{"l": "T", "s": "learning and skills", "t": "Basic spreadsheets", "h": "Learn basic Excel and you’ll see how money moves."},
+{"l": "T", "s": "learning and skills", "t": "Learn with your hands", "h": "Learn something you can build with your hands."},
+{"l": "T", "s": "learning and skills", "t": "How money moves in your field", "h": "Learn how your industry makes its money."},
+{"l": "T", "s": "learning and skills", "t": "One book, one action", "h": "One book, one idea, one action."},
+{"l": "T", "s": "learning and skills", "t": "Courses don’t do the work", "h": "A course won’t do the work for you."},
+{"l": "T", "s": "learning and skills", "t": "Struggle is learning", "h": "If it feels hard, you’re probably learning."},
+{"l": "T", "s": "learning and skills", "t": "Beginner mindset", "h": "Be a beginner on purpose."},
+{"l": "T", "s": "learning and skills", "t": "A learning log", "h": "Write down one thing you learned today."},
+{"l": "C", "s": "starting and showing up", "t": "Start messy", "h": "Start ugly. Fix it on the way."},
+{"l": "C", "s": "starting and showing up", "t": "The first step", "h": "You don’t need the whole plan. You need the first step."},
+{"l": "C", "s": "starting and showing up", "t": "Today counts", "h": "Today is the only day you can actually use."},
+{"l": "C", "s": "starting and showing up", "t": "Ten minutes", "h": "Give it ten minutes. That’s all."},
+{"l": "C", "s": "starting and showing up", "t": "Waiting to be ready", "h": "Ready never arrives. Start anyway."},
+{"l": "C", "s": "starting and showing up", "t": "One rep", "h": "Do one rep."},
+{"l": "C", "s": "starting and showing up", "t": "Day one", "h": "Everyone you admire had a day one."},
+{"l": "C", "s": "starting and showing up", "t": "Showing up", "h": "Showing up is most of it."},
+{"l": "C", "s": "starting and showing up", "t": "Your mood", "h": "Your mood doesn’t get a vote."},
+{"l": "C", "s": "starting and showing up", "t": "The first week", "h": "The first week is the loudest. Keep going."},
+{"l": "C", "s": "starting and showing up", "t": "Start again", "h": "You can start again right now."},
+{"l": "C", "s": "starting and showing up", "t": "Before it’s perfect", "h": "Begin before it’s perfect."},
+{"l": "C", "s": "starting and showing up", "t": "The fear of starting", "h": "The fear gets smaller once you move."},
+{"l": "C", "s": "starting and showing up", "t": "Nervous and going", "h": "Be nervous and go anyway."},
+{"l": "C", "s": "starting and showing up", "t": "Small things", "h": "Show up for the small things."},
+{"l": "C", "s": "starting and showing up", "t": "Be on time", "h": "Be on time. It says more than you think."},
+{"l": "C", "s": "starting and showing up", "t": "The warm-up", "h": "The first five minutes are just the warm-up."},
+{"l": "C", "s": "starting and showing up", "t": "Momentum", "h": "Momentum is built by moving."},
+{"l": "C", "s": "starting and showing up", "t": "Everyone starts bad", "h": "Everyone who’s good at it started bad at it."},
+{"l": "C", "s": "starting and showing up", "t": "Permission", "h": "Nobody is coming to give you permission."},
+{"l": "C", "s": "starting and showing up", "t": "A start date", "h": "Pick the day. Then protect it."},
+{"l": "C", "s": "starting and showing up", "t": "Say the plan", "h": "Say the plan out loud. Then do it."},
+{"l": "C", "s": "starting and showing up", "t": "The first line", "h": "Write the first line. The second is easier."},
+{"l": "C", "s": "starting and showing up", "t": "Put on the shoes", "h": "Put on the shoes. The rest follows."},
+{"l": "C", "s": "starting and showing up", "t": "The door", "h": "The hardest part is the door."},
+{"l": "C", "s": "starting and showing up", "t": "Lower the bar", "h": "Lower the bar until starting is easy."},
+{"l": "C", "s": "starting and showing up", "t": "Not their start", "h": "Don’t compare your day one to their year five."},
+{"l": "C", "s": "starting and showing up", "t": "Today’s version", "h": "Do today’s version of the plan."},
+{"l": "C", "s": "starting and showing up", "t": "Be there tomorrow", "h": "Be there tomorrow too."},
+{"l": "C", "s": "starting and showing up", "t": "The same every day", "h": "Show up the same way every day."},
+{"l": "C", "s": "starting and showing up", "t": "Your reason", "h": "Remember why you started."},
+{"l": "C", "s": "starting and showing up", "t": "One small yes", "h": "Say yes to one small thing today."},
+{"l": "C", "s": "starting and showing up", "t": "Say it, then do it", "h": "Say what you’re going to do. Then do it."},
+{"l": "C", "s": "starting and showing up", "t": "Earlier", "h": "Start earlier than you planned."},
+{"l": "C", "s": "starting and showing up", "t": "Allowed to begin", "h": "You’re allowed to start."},
+{"l": "C", "s": "starting and showing up", "t": "Beginner’s edge", "h": "Beginners have nothing to lose."},
+{"l": "C", "s": "starting and showing up", "t": "Don’t wait for Monday", "h": "Don’t wait for Monday."},
+{"l": "C", "s": "starting and showing up", "t": "Any day is fresh", "h": "Any day can be a fresh start."},
+{"l": "C", "s": "starting and showing up", "t": "Before the doubt", "h": "Move before the doubt does."},
+{"l": "C", "s": "starting and showing up", "t": "Be the one there", "h": "Be the one who’s there."},
+{"l": "C", "s": "grit and staying power", "t": "Calm and steady", "h": "Calm and consistent beats loud and fast."},
+{"l": "C", "s": "grit and staying power", "t": "Your promise", "h": "Keep the promise you made to yourself."},
+{"l": "C", "s": "grit and staying power", "t": "Slow is moving", "h": "Slow is still moving."},
+{"l": "C", "s": "grit and staying power", "t": "Patience", "h": "Patience is a skill, not a feeling."},
+{"l": "C", "s": "grit and staying power", "t": "Doubt", "h": "Doubt is normal. Keep walking."},
+{"l": "C", "s": "grit and staying power", "t": "A rough week", "h": "One rough week doesn’t cancel you."},
+{"l": "C", "s": "grit and staying power", "t": "Stay in the room", "h": "Stay in the room."},
+{"l": "C", "s": "grit and staying power", "t": "One road", "h": "Pick one road and stay on it."},
+{"l": "C", "s": "grit and staying power", "t": "You’ve done hard before", "h": "You’ve gotten through hard before."},
+{"l": "C", "s": "grit and staying power", "t": "Quiet progress", "h": "Most progress happens quietly."},
+{"l": "C", "s": "grit and staying power", "t": "Tired days", "h": "On tired days, do the smaller version."},
+{"l": "C", "s": "grit and staying power", "t": "Flat stretches", "h": "Flat stretches are part of the climb."},
+{"l": "C", "s": "grit and staying power", "t": "Bend", "h": "Bend, don’t break."},
+{"l": "C", "s": "grit and staying power", "t": "Still here", "h": "Be the one who’s still here."},
+{"l": "C", "s": "grit and staying power", "t": "The long game", "h": "Play the long game on purpose."},
+{"l": "C", "s": "grit and staying power", "t": "Slow your breath", "h": "Slow your breathing. Then act."},
+{"l": "C", "s": "grit and staying power", "t": "Rest", "h": "Rest isn’t quitting."},
+{"l": "C", "s": "grit and staying power", "t": "On your own side", "h": "Be on your own side."},
+{"l": "C", "s": "grit and staying power", "t": "Self-talk", "h": "Talk to yourself like someone you coach."},
+{"l": "C", "s": "grit and staying power", "t": "Doubters", "h": "You don’t need everyone to believe."},
+{"l": "C", "s": "grit and staying power", "t": "For you", "h": "Do it for you, not for them."},
+{"l": "C", "s": "grit and staying power", "t": "Finish", "h": "Finish what you start."},
+{"l": "C", "s": "grit and staying power", "t": "The last stretch", "h": "Finish the last stretch. That’s where it counts."},
+{"l": "C", "s": "grit and staying power", "t": "A bad day", "h": "A bad day isn’t a bad life."},
+{"l": "C", "s": "grit and staying power", "t": "A future story", "h": "This will be a story later."},
+{"l": "C", "s": "grit and staying power", "t": "The middle", "h": "The middle is boring. That’s normal."},
+{"l": "C", "s": "grit and staying power", "t": "Count the inches", "h": "Count the inches."},
+{"l": "C", "s": "grit and staying power", "t": "Ask for help", "h": "Strong people ask for help."},
+{"l": "C", "s": "grit and staying power", "t": "Hold your standard", "h": "Hold your standard when nobody’s watching."},
+{"l": "C", "s": "grit and staying power", "t": "Stay curious", "h": "Stay curious when it gets hard."},
+{"l": "C", "s": "grit and staying power", "t": "Setbacks", "h": "A setback is information."},
+{"l": "C", "s": "grit and staying power", "t": "Fix one thing", "h": "When it’s messy, fix one thing."},
+{"l": "C", "s": "grit and staying power", "t": "Grit is quiet", "h": "Grit is quiet."},
+{"l": "C", "s": "grit and staying power", "t": "The next step", "h": "Just get to the next step."},
+{"l": "C", "s": "grit and staying power", "t": "Pace yourself", "h": "You can’t sprint a long road."},
+{"l": "C", "s": "grit and staying power", "t": "Firm on why", "h": "Be flexible on how. Be firm on why."},
+{"l": "C", "s": "grit and staying power", "t": "Not yet", "h": "Not yet isn’t never."},
+{"l": "C", "s": "grit and staying power", "t": "Routine over mood", "h": "Protect your routine from your mood."},
+{"l": "C", "s": "grit and staying power", "t": "Choose the hard days", "h": "You can choose to show up on the hard days."},
+{"l": "C", "s": "grit and staying power", "t": "Your word to yourself", "h": "Keep your word to yourself first."},
+{"l": "C", "s": "confidence and self-belief", "t": "Confidence is built", "h": "Confidence is built by keeping promises to yourself."},
+{"l": "C", "s": "confidence and self-belief", "t": "Belonging", "h": "Walk in like you belong there."},
+{"l": "C", "s": "confidence and self-belief", "t": "Slow down", "h": "Say it slower. It lands harder."},
+{"l": "C", "s": "confidence and self-belief", "t": "Eye contact", "h": "Look at them when you speak."},
+{"l": "C", "s": "confidence and self-belief", "t": "Stand like you mean it", "h": "Stand like you mean it."},
+{"l": "C", "s": "confidence and self-belief", "t": "No without sorry", "h": "You can say no without sorry."},
+{"l": "C", "s": "confidence and self-belief", "t": "Stop over-explaining", "h": "You don’t need a paragraph to say no."},
+{"l": "C", "s": "confidence and self-belief", "t": "Being disliked", "h": "You can’t be liked by everyone. Pick who matters."},
+{"l": "C", "s": "confidence and self-belief", "t": "Your opinion counts", "h": "Your opinion counts. Say it."},
+{"l": "C", "s": "confidence and self-belief", "t": "Speak up first", "h": "Be the first to speak."},
+{"l": "C", "s": "confidence and self-belief", "t": "Raise your hand", "h": "Raise your hand before you feel ready."},
+{"l": "C", "s": "confidence and self-belief", "t": "Preparation", "h": "Preparation is confidence you can build."},
+{"l": "C", "s": "confidence and self-belief", "t": "Your evidence list", "h": "Write down what you’ve already done."},
+{"l": "C", "s": "confidence and self-belief", "t": "Quiet confidence", "h": "The loudest person isn’t the most confident."},
+{"l": "C", "s": "confidence and self-belief", "t": "Feeling out of place", "h": "Feeling out of place is part of growing."},
+{"l": "C", "s": "confidence and self-belief", "t": "Self-doubt", "h": "Doubt isn’t a sign to stop."},
+{"l": "C", "s": "confidence and self-belief", "t": "Compliments", "h": "Say thank you. Not ‘it was nothing.’"},
+{"l": "C", "s": "confidence and self-belief", "t": "Own your wins", "h": "Own your wins out loud."},
+{"l": "C", "s": "confidence and self-belief", "t": "Introduce yourself", "h": "Introduce yourself without apologizing."},
+{"l": "C", "s": "confidence and self-belief", "t": "Ask the basic question", "h": "Ask the basic question. Someone else needs it."},
+{"l": "C", "s": "confidence and self-belief", "t": "Trust your reps", "h": "You’ve done the work. Trust it."},
+{"l": "C", "s": "confidence and self-belief", "t": "Control what you can", "h": "Control what you can. Release the rest."},
+{"l": "C", "s": "confidence and self-belief", "t": "Fear of judgment", "h": "Most people are busy thinking about themselves."},
+{"l": "C", "s": "confidence and self-belief", "t": "Being new", "h": "You’re new for a short time. Use it."},
+{"l": "C", "s": "confidence and self-belief", "t": "Pick your corner", "h": "Pick your corner and own it."},
+{"l": "C", "s": "confidence and self-belief", "t": "Respect the day", "h": "Dress like you respect the day."},
+{"l": "C", "s": "confidence and self-belief", "t": "Make the call", "h": "Make the call."},
+{"l": "C", "s": "confidence and self-belief", "t": "Respond, don’t react", "h": "Respond. Don’t react."},
+{"l": "C", "s": "confidence and self-belief", "t": "Hold the silence", "h": "You don’t have to fill every silence."},
+{"l": "C", "s": "confidence and self-belief", "t": "Self-respect", "h": "Treat yourself like someone worth keeping promises to."},
+{"l": "C", "s": "confidence and self-belief", "t": "Proof first", "h": "Confidence follows proof."},
+{"l": "C", "s": "confidence and self-belief", "t": "Take the lead", "h": "Take the lead before you’re asked."},
+{"l": "C", "s": "confidence and self-belief", "t": "Go first", "h": "Offer to go first."},
+{"l": "C", "s": "confidence and self-belief", "t": "Your voice", "h": "Use the voice you’d use with someone you trust."},
+{"l": "C", "s": "confidence and self-belief", "t": "Approval", "h": "You don’t need a yes to begin."},
+{"l": "C", "s": "confidence and self-belief", "t": "Your own coach", "h": "Be your own coach, not your own critic."},
+{"l": "C", "s": "confidence and self-belief", "t": "What you’ve survived", "h": "Look at what you’ve already gotten through."},
+{"l": "C", "s": "confidence and self-belief", "t": "Own your story", "h": "Own your story. It’s the only one you’ve got."},
+{"l": "C", "s": "confidence and self-belief", "t": "This week’s version", "h": "Be the best version of you this week."},
+{"l": "C", "s": "confidence and self-belief", "t": "Toward the fear", "h": "Walk toward the thing that scares you a little."},
+{"l": "C", "s": "failure and comebacks", "t": "Failure is data", "h": "Failure is data. Read it."},
+{"l": "C", "s": "failure and comebacks", "t": "Fall and go again", "h": "Fall, look at what tripped you, go again."},
+{"l": "C", "s": "failure and comebacks", "t": "Make the mistake sooner", "h": "Make the mistake sooner. Learn sooner."},
+{"l": "C", "s": "failure and comebacks", "t": "Embarrassment", "h": "Embarrassment fades faster than regret."},
+{"l": "C", "s": "failure and comebacks", "t": "Failing in public", "h": "Most people forget your fall by lunch."},
+{"l": "C", "s": "failure and comebacks", "t": "What the no taught you", "h": "Ask what the no taught you."},
+{"l": "C", "s": "failure and comebacks", "t": "The comeback", "h": "The comeback starts with one small action."},
+{"l": "C", "s": "failure and comebacks", "t": "Bouncing back", "h": "Bouncing back is a skill you can practice."},
+{"l": "C", "s": "failure and comebacks", "t": "After a loss", "h": "Take one day, not one year."},
+{"l": "C", "s": "failure and comebacks", "t": "Review once", "h": "Review the mistake once. Don’t replay it."},
+{"l": "C", "s": "failure and comebacks", "t": "Gentle and firm", "h": "Be gentle with yourself and firm about the plan."},
+{"l": "C", "s": "failure and comebacks", "t": "The lesson", "h": "Find the lesson, then use it."},
+{"l": "C", "s": "failure and comebacks", "t": "Reset", "h": "Reset. Then go again."},
+{"l": "C", "s": "failure and comebacks", "t": "What’s next", "h": "Ask ‘what’s next’ instead of ‘why me.’"},
+{"l": "C", "s": "failure and comebacks", "t": "Second chances", "h": "Give yourself a second chance."},
+{"l": "C", "s": "failure and comebacks", "t": "A different way", "h": "If it didn’t work, try it a different way."},
+{"l": "C", "s": "failure and comebacks", "t": "Fail small", "h": "Fail small so you can try often."},
+{"l": "C", "s": "failure and comebacks", "t": "Blame", "h": "Blame is a waste of energy."},
+{"l": "C", "s": "failure and comebacks", "t": "Own it, fix it", "h": "Own it. Fix it. Move on."},
+{"l": "C", "s": "failure and comebacks", "t": "Usually survivable", "h": "The worst case is usually survivable."},
+{"l": "C", "s": "failure and comebacks", "t": "Your worst day", "h": "Don’t judge yourself by your worst day."},
+{"l": "C", "s": "failure and comebacks", "t": "Keep trying", "h": "Keep a streak of tries, not wins."},
+{"l": "C", "s": "failure and comebacks", "t": "Try again", "h": "The next try has everything the last one taught you."},
+{"l": "C", "s": "failure and comebacks", "t": "Not a verdict", "h": "A result isn’t a verdict on you."},
+{"l": "C", "s": "failure and comebacks", "t": "Fail with a plan", "h": "Know what you’ll do if it goes wrong."},
+{"l": "C", "s": "failure and comebacks", "t": "Learn from losing", "h": "Losing teaches what winning can’t."},
+{"l": "C", "s": "failure and comebacks", "t": "Tell someone", "h": "Tell someone about the setback."},
+{"l": "C", "s": "failure and comebacks", "t": "A better attempt", "h": "Every attempt gives you a better one."},
+{"l": "C", "s": "failure and comebacks", "t": "The restart", "h": "The restart is where it counts."},
+{"l": "C", "s": "failure and comebacks", "t": "Come back quietly", "h": "Come back quiet and quicker."},
+{"l": "C", "s": "failure and comebacks", "t": "After quitting", "h": "You can come back after you quit."},
+{"l": "C", "s": "failure and comebacks", "t": "A missed goal", "h": "Missing the goal doesn’t mean the goal was wrong."},
+{"l": "C", "s": "failure and comebacks", "t": "Adjust the plan", "h": "Change the plan, not the goal."},
+{"l": "C", "s": "failure and comebacks", "t": "Hold your head", "h": "Hold your head up and go again."},
+{"l": "C", "s": "failure and comebacks", "t": "Lessons from the bench", "h": "Sitting out can teach you how to play."},
+{"l": "C", "s": "failure and comebacks", "t": "The shame", "h": "Let the shame go. Keep the lesson."},
+{"l": "C", "s": "failure and comebacks", "t": "Bigger than a mistake", "h": "You’re bigger than one mistake."},
+{"l": "C", "s": "failure and comebacks", "t": "Setbacks aren’t final", "h": "A setback is a stretch of road, not the end."},
+{"l": "C", "s": "failure and comebacks", "t": "Failing forward", "h": "Every fall moves you if you get up facing forward."},
+{"l": "C", "s": "failure and comebacks", "t": "Still in it", "h": "You’re still in it. That’s what matters."},
+{"l": "C", "s": "discipline and daily work", "t": "Do it daily", "h": "Do a little every day."},
+{"l": "C", "s": "discipline and daily work", "t": "The boring reps", "h": "The boring reps are the ones that build you."},
+{"l": "C", "s": "discipline and daily work", "t": "Trust the system", "h": "Trust the system on the days you don’t trust yourself."},
+{"l": "C", "s": "discipline and daily work", "t": "Start with the hard thing", "h": "Do the hard thing first."},
+{"l": "C", "s": "discipline and daily work", "t": "Rules protect you", "h": "Your rules protect you from your moods."},
+{"l": "C", "s": "discipline and daily work", "t": "No zero days", "h": "No zero days. Do something small."},
+{"l": "C", "s": "discipline and daily work", "t": "The night before", "h": "Prepare the night before."},
+{"l": "C", "s": "discipline and daily work", "t": "Lay it out", "h": "Lay out tomorrow’s clothes and tasks tonight."},
+{"l": "C", "s": "discipline and daily work", "t": "Remove one temptation", "h": "Remove one temptation from your day."},
+{"l": "C", "s": "discipline and daily work", "t": "Not now", "h": "Say ‘not now’ to what can wait."},
+{"l": "C", "s": "discipline and daily work", "t": "A repeated choice", "h": "Discipline is a choice you repeat."},
+{"l": "C", "s": "discipline and daily work", "t": "Small hinges", "h": "Small decisions swing big doors."},
+{"l": "C", "s": "discipline and daily work", "t": "The basics", "h": "Master the basics and everything gets easier."},
+{"l": "C", "s": "discipline and daily work", "t": "Before the praise", "h": "Do the work before the praise shows up."},
+{"l": "C", "s": "discipline and daily work", "t": "Before the world wakes", "h": "Win a small thing before the world wakes up."},
+{"l": "C", "s": "discipline and daily work", "t": "The first minute", "h": "The first minute is the hardest."},
+{"l": "C", "s": "discipline and daily work", "t": "Show up like a pro", "h": "Show up like it’s your job."},
+{"l": "C", "s": "discipline and daily work", "t": "Appointments with yourself", "h": "Keep appointments with yourself like you do with others."},
+{"l": "C", "s": "discipline and daily work", "t": "Keep it simple", "h": "Keep it simple enough to repeat."},
+{"l": "C", "s": "discipline and daily work", "t": "Stack the hours", "h": "Stack the hours. They add up."},
+{"l": "C", "s": "discipline and daily work", "t": "Finish the day", "h": "End the day by finishing something."},
+{"l": "C", "s": "discipline and daily work", "t": "Screens off", "h": "Put the screen down and do the thing."},
+{"l": "C", "s": "discipline and daily work", "t": "Your favorite excuse", "h": "Notice your favorite excuse."},
+{"l": "C", "s": "discipline and daily work", "t": "The excuse script", "h": "Your excuse has a script. Learn it."},
+{"l": "C", "s": "discipline and daily work", "t": "Pre-commit", "h": "Decide tonight so you don’t debate tomorrow."},
+{"l": "C", "s": "discipline and daily work", "t": "Do it with someone", "h": "Do it with someone and you’ll show up."},
+{"l": "C", "s": "discipline and daily work", "t": "Off autopilot", "h": "Stay off autopilot on the important things."},
+{"l": "C", "s": "discipline and daily work", "t": "One focused hour", "h": "One focused hour beats three distracted ones."},
+{"l": "C", "s": "discipline and daily work", "t": "Win the small thing", "h": "Win the small thing first."},
+{"l": "C", "s": "discipline and daily work", "t": "Clean up as you go", "h": "Clean up as you go."},
+{"l": "C", "s": "discipline and daily work", "t": "Small tasks, kept", "h": "Keep your word on the small tasks."},
+{"l": "C", "s": "discipline and daily work", "t": "Boring tasks", "h": "Finish the boring tasks. They hold up the rest."},
+{"l": "C", "s": "discipline and daily work", "t": "The unglamorous part", "h": "Do the unglamorous part well."},
+{"l": "C", "s": "discipline and daily work", "t": "Pace the week", "h": "Pace the week like a long run."},
+{"l": "C", "s": "discipline and daily work", "t": "Track your reps", "h": "Track your reps."},
+{"l": "C", "s": "discipline and daily work", "t": "Level up the basics", "h": "Get one percent better at the basics."},
+{"l": "C", "s": "discipline and daily work", "t": "Slow and right", "h": "Do it right, slowly, until it’s fast."},
+{"l": "C", "s": "discipline and daily work", "t": "As if watched", "h": "Do it like someone’s watching."},
+{"l": "C", "s": "discipline and daily work", "t": "Maintain", "h": "Keep what you’ve built."},
+{"l": "C", "s": "discipline and daily work", "t": "A whole season", "h": "Be consistent for a whole season."},
+{"l": "C", "s": "ambition and big goals", "t": "Dream big, plan small", "h": "Dream big. Plan small."},
+{"l": "C", "s": "ambition and big goals", "t": "Write the big goal", "h": "Write the big goal where you’ll see it."},
+{"l": "C", "s": "ambition and big goals", "t": "Work backwards", "h": "Start at the goal and work backwards."},
+{"l": "C", "s": "ambition and big goals", "t": "Name the goal", "h": "Name the goal out loud."},
+{"l": "C", "s": "ambition and big goals", "t": "A hundred small steps", "h": "The big goal is a hundred small steps."},
+{"l": "C", "s": "ambition and big goals", "t": "Past comfortable", "h": "Aim a little past comfortable."},
+{"l": "C", "s": "ambition and big goals", "t": "Raise your ceiling", "h": "Your ceiling is a decision."},
+{"l": "C", "s": "ambition and big goals", "t": "Be specific", "h": "A vague goal gets a vague result."},
+{"l": "C", "s": "ambition and big goals", "t": "A year from today", "h": "Where do you want to be a year from today?"},
+{"l": "C", "s": "ambition and big goals", "t": "Pick your hill", "h": "Pick one hill and climb it."},
+{"l": "C", "s": "ambition and big goals", "t": "Do you want it?", "h": "Want it enough to do the boring parts."},
+{"l": "C", "s": "ambition and big goals", "t": "Direction over speed", "h": "Direction matters more than speed."},
+{"l": "C", "s": "ambition and big goals", "t": "Your goal", "h": "Nobody owns your goal but you."},
+{"l": "C", "s": "ambition and big goals", "t": "Not selfish", "h": "Wanting more for yourself isn’t selfish."},
+{"l": "C", "s": "ambition and big goals", "t": "Tell people who matter", "h": "Tell the people who matter what you’re building."},
+{"l": "C", "s": "ambition and big goals", "t": "See it first", "h": "Picture the next step before you take it."},
+{"l": "C", "s": "ambition and big goals", "t": "Milestones", "h": "Celebrate the milestones."},
+{"l": "C", "s": "ambition and big goals", "t": "A bit better", "h": "Be a bit better than last month."},
+{"l": "C", "s": "ambition and big goals", "t": "A few steps ahead", "h": "Spend time with people a few steps ahead."},
+{"l": "C", "s": "ambition and big goals", "t": "Out of comfort", "h": "Comfort is where growth stops."},
+{"l": "C", "s": "ambition and big goals", "t": "Take the shot", "h": "Take the shot."},
+{"l": "C", "s": "ambition and big goals", "t": "Big goal, small day", "h": "Big goal, small day."},
+{"l": "C", "s": "ambition and big goals", "t": "Plan B", "h": "Have a plan B so you can commit to plan A."},
+{"l": "C", "s": "ambition and big goals", "t": "Say it’s yours", "h": "Say it’s yours."},
+{"l": "C", "s": "ambition and big goals", "t": "Own the outcome", "h": "Own the outcome. Good or bad."},
+{"l": "C", "s": "ambition and big goals", "t": "Take responsibility", "h": "Take responsibility and you get the power."},
+{"l": "C", "s": "ambition and big goals", "t": "Be proud of it", "h": "Build something you’re proud of."},
+{"l": "C", "s": "ambition and big goals", "t": "Leave it better", "h": "Leave it better than you found it."},
+{"l": "C", "s": "ambition and big goals", "t": "Make it real", "h": "Make it real with a date."},
+{"l": "C", "s": "ambition and big goals", "t": "Your why", "h": "Know why you want this goal."},
+{"l": "C", "s": "ambition and big goals", "t": "The stretch", "h": "Say yes to the stretch."},
+{"l": "C", "s": "ambition and big goals", "t": "Your lane", "h": "Own your lane."},
+{"l": "C", "s": "ambition and big goals", "t": "Keep it visible", "h": "Keep the target where you can see it."},
+{"l": "C", "s": "ambition and big goals", "t": "It gets closer", "h": "Every day you work on it, it gets closer."},
+{"l": "C", "s": "ambition and big goals", "t": "The next level", "h": "The next level is one habit away."},
+{"l": "C", "s": "energy and showing up for your body", "t": "Move first", "h": "Move first. Think after."},
+{"l": "C", "s": "energy and showing up for your body", "t": "A daily walk", "h": "A walk clears more than you’d think."},
+{"l": "C", "s": "energy and showing up for your body", "t": "A workout is a promise", "h": "A workout is a promise you keep to yourself."},
+{"l": "C", "s": "energy and showing up for your body", "t": "Start with water", "h": "Start the day with a glass of water."},
+{"l": "C", "s": "energy and showing up for your body", "t": "Eat like you have work to do", "h": "Eat like you have work to do."},
+{"l": "C", "s": "energy and showing up for your body", "t": "Protect sleep", "h": "Protect your sleep like a meeting."},
+{"l": "C", "s": "energy and showing up for your body", "t": "Warm up", "h": "Warm up before you ask a lot of yourself."},
+{"l": "C", "s": "energy and showing up for your body", "t": "Stretch", "h": "Two minutes of stretching is a win."},
+{"l": "C", "s": "energy and showing up for your body", "t": "Training days", "h": "Pick your training days and don’t negotiate."},
+{"l": "C", "s": "energy and showing up for your body", "t": "The bad-day gym", "h": "Show up on the bad day. Do half."},
+{"l": "C", "s": "energy and showing up for your body", "t": "Lift something", "h": "Lift something heavy for you."},
+{"l": "C", "s": "energy and showing up for your body", "t": "Break a sweat", "h": "Break a sweat before you decide how today goes."},
+{"l": "C", "s": "energy and showing up for your body", "t": "Energy follows action", "h": "Energy follows action."},
+{"l": "C", "s": "energy and showing up for your body", "t": "Fresh air", "h": "Get outside first thing."},
+{"l": "C", "s": "energy and showing up for your body", "t": "Take the stairs", "h": "Take the stairs."},
+{"l": "C", "s": "energy and showing up for your body", "t": "Reset your breath", "h": "Three slow breaths reset the moment."},
+{"l": "C", "s": "energy and showing up for your body", "t": "Stand up", "h": "Stand up every hour."},
+{"l": "C", "s": "energy and showing up for your body", "t": "Music to start", "h": "Pick one song that gets you moving."},
+{"l": "C", "s": "energy and showing up for your body", "t": "Posture reset", "h": "Reset your posture and your focus follows."},
+{"l": "C", "s": "energy and showing up for your body", "t": "Recovery days", "h": "Recovery days are part of the plan."},
+{"l": "C", "s": "energy and showing up for your body", "t": "Rest is training", "h": "Rest is part of getting stronger."},
+{"l": "C", "s": "energy and showing up for your body", "t": "Ten minutes counts", "h": "Ten minutes counts."},
+{"l": "C", "s": "energy and showing up for your body", "t": "Go outside and move", "h": "Go outside and move."},
+{"l": "C", "s": "energy and showing up for your body", "t": "Energy is a resource", "h": "Energy is a resource. Spend it on purpose."},
+{"l": "C", "s": "energy and showing up for your body", "t": "One body", "h": "Take care of the one body you’ve got."},
+{"l": "C", "s": "energy and showing up for your body", "t": "Prep your food", "h": "Prep your food so you don’t decide hungry."},
+{"l": "C", "s": "energy and showing up for your body", "t": "Be strong enough", "h": "Be strong enough for your goals."},
+{"l": "C", "s": "energy and showing up for your body", "t": "Finish the workout", "h": "Finish the workout you started."},
+{"l": "C", "s": "energy and showing up for your body", "t": "Move in the morning", "h": "Move before the day gets a say."},
+{"l": "C", "s": "energy and showing up for your body", "t": "Keep the habit alive", "h": "Keep the habit alive on the busy days."},
+{"l": "C", "s": "short mindset shifts", "t": "I get to", "h": "Not ‘I have to.’ ‘I get to.’"},
+{"l": "C", "s": "short mindset shifts", "t": "I can’t yet", "h": "Not ‘I can’t.’ ‘I can’t yet.’"},
+{"l": "C", "s": "short mindset shifts", "t": "What if it works", "h": "Not ‘what if I fail?’ ‘What if it works?’"},
+{"l": "C", "s": "short mindset shifts", "t": "Progress, not perfect", "h": "Progress, not perfect."},
+{"l": "C", "s": "short mindset shifts", "t": "Be the example", "h": "Be the example, not the lecture."},
+{"l": "C", "s": "short mindset shifts", "t": "Not behind", "h": "You’re not behind. You’re on your own path."},
+{"l": "C", "s": "short mindset shifts", "t": "Count today", "h": "Make today count."},
+{"l": "C", "s": "short mindset shifts", "t": "Your effort", "h": "Your effort is the one thing that’s fully yours."},
+{"l": "C", "s": "short mindset shifts", "t": "Future you", "h": "Do something future you will thank you for."},
+{"l": "C", "s": "short mindset shifts", "t": "Progress over comfort", "h": "Pick progress over comfort."},
+{"l": "C", "s": "short mindset shifts", "t": "Where your feet are", "h": "Be where your feet are."},
+{"l": "C", "s": "short mindset shifts", "t": "The next ten minutes", "h": "Focus on the next ten minutes."},
+{"l": "C", "s": "short mindset shifts", "t": "Control your reaction", "h": "You can’t control what happens. You control what you do next."},
+{"l": "C", "s": "short mindset shifts", "t": "Listen more", "h": "Listen more than you talk."},
+{"l": "C", "s": "short mindset shifts", "t": "Choose your attitude", "h": "Choose your attitude before you walk in."},
+{"l": "C", "s": "short mindset shifts", "t": "Gratitude first", "h": "Name three things you have before you chase what you don’t."},
+{"l": "C", "s": "short mindset shifts", "t": "Bring the energy", "h": "Be the energy you want in the room."},
+{"l": "C", "s": "short mindset shifts", "t": "Actions answer", "h": "Your actions are your answer."},
+{"l": "C", "s": "short mindset shifts", "t": "Hard on purpose", "h": "Do one hard thing on purpose."},
+{"l": "C", "s": "short mindset shifts", "t": "Make a plan", "h": "Don’t wait for motivation. Make a plan."},
+{"l": "C", "s": "short mindset shifts", "t": "Make your luck", "h": "Show up more and you’ll get more chances."},
+{"l": "C", "s": "short mindset shifts", "t": "Expect more of yourself", "h": "Expect more from yourself than anyone else does."},
+{"l": "C", "s": "short mindset shifts", "t": "Let go of the rest", "h": "Fix what you can. Let go of the rest."},
+{"l": "C", "s": "short mindset shifts", "t": "Small days", "h": "Your life is built on small days."},
+{"l": "C", "s": "short mindset shifts", "t": "Better, not best", "h": "Be better, not best."},
+{"l": "C", "s": "short mindset shifts", "t": "One honest hour", "h": "One honest hour beats ten busy ones."},
+{"l": "C", "s": "short mindset shifts", "t": "Look up", "h": "Look up from the screen."},
+{"l": "C", "s": "short mindset shifts", "t": "Kind and clear", "h": "Be kind and be clear."},
+{"l": "C", "s": "short mindset shifts", "t": "Say it plainly", "h": "Say it plainly."},
+{"l": "C", "s": "short mindset shifts", "t": "Do, don’t explain", "h": "Stop explaining. Start doing."},
+{"l": "C", "s": "short mindset shifts", "t": "Care about the work", "h": "Care about the work and it shows."},
+{"l": "C", "s": "short mindset shifts", "t": "Be consistent", "h": "Be so consistent that people notice."},
+{"l": "C", "s": "short mindset shifts", "t": "Don’t rush", "h": "Don’t rush the process."},
+{"l": "C", "s": "short mindset shifts", "t": "Closer than you think", "h": "You’re closer than you think."},
+{"l": "C", "s": "short mindset shifts", "t": "The next right step", "h": "Take the next right step."},
+{"l": "C", "s": "short mindset shifts", "t": "A good day to improve", "h": "Today is a good day to improve."},
+{"l": "C", "s": "short mindset shifts", "t": "The one who handles it", "h": "Be the person who handles it."},
+{"l": "C", "s": "short mindset shifts", "t": "Hard things", "h": "You can do hard things."},
+{"l": "C", "s": "short mindset shifts", "t": "One thing this month", "h": "Choose one thing to get better at this month."},
+{"l": "C", "s": "short mindset shifts", "t": "The whole plan", "h": "Start today. That’s the whole plan."}
+];
+  var N=50, ideas=[], seed="", order=[], picks={}, i=0;
+  var $=function(id){return document.getElementById(id)};
+
+  function show(id){["intro","deck","done"].forEach(function(s){$(s).classList.toggle("on",s===id)})}
+
+  function hashSeed(s){var h=1779033703^s.length;for(var k=0;k<s.length;k++){h=Math.imul(h^s.charCodeAt(k),3432918353);h=h<<13|h>>>19}return function(){h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return(h^=h>>>16)>>>0}}
+  function rngFrom(s){var a=hashSeed(s)();return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+  function shuffle(arr,r){for(var k=arr.length-1;k>0;k--){var j=Math.floor(r()*(k+1));var t=arr[k];arr[k]=arr[j];arr[j]=t}return arr}
+
+  function getSeed(){
+    var h=(location.hash||"").replace(/^#/,"");
+    if(/^[a-z0-9]{3,20}$/i.test(h)&&!/^(settings|sidebar|customize|upgrade|downloads|comment)/i.test(h))return h;
+    var s="t"+Math.random().toString(36).slice(2,8);
+    try{location.hash=s}catch(e){}
+    return s;
+  }
+
+  function build(){
+    var r=rngFrom(seed), by={E:[],T:[],C:[]};
+    ideas.forEach(function(d,k){by[d.l].push(k)});
+    var take={E:17,T:17,C:16}, out=[];
+    ["E","T","C"].forEach(function(l){out=out.concat(shuffle(by[l].slice(),r).slice(0,take[l]))});
+    return shuffle(out,r);
+  }
+
+  function render(){
+    var d=ideas[order[i]], L=LANES[d.l];
+    $("card").style.setProperty("--lane",L.c);
+    $("lane").innerHTML=FIG[d.l];$("lane").setAttribute("aria-label",L.n);
+    $("hook").textContent="\u201C"+d.h+"\u201D";
+    $("ttl").textContent=d.t;
+    $("count").textContent=(i+1)+" / "+N;
+    $("prog").style.width=(i/N*100)+"%";
+    $("back").disabled=i===0;
+  }
+
+  function snap(){return{seed:seed,i:i,picks:picks}}
+  function save(){try{window.claude&&window.claude.hot&&window.claude.hot.snapshot(snap)}catch(e){}}
+
+  var busy=false, MILE={10:"10 down, 40 to go",25:"Halfway there",40:"Last 10",45:"Almost done"};
+  function toast(t){var e=$("toast");e.textContent=t;e.classList.remove("show");void e.offsetWidth;e.classList.add("show")}
+  function pop(id){var b=$(id);b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")}
+  function enter(){var c=$("card");c.classList.remove("out-s","out-m","out-w");c.classList.remove("in");void c.offsetWidth;c.classList.add("in")}
+  function answer(v){
+    if(busy)return; busy=true;
+    pop({w:"b-yes",m:"b-maybe",s:"b-skip"}[v]);
+    $("card").classList.add("out-"+v);
+    setTimeout(function(){
+      picks[order[i]]=v; i++; save();
+      if(i>=N){busy=false;$("card").classList.remove("out-s","out-m","out-w");finish();return}
+      render(); enter();
+      if(MILE[i])toast(MILE[i]);
+      busy=false;
+    },240);
+  }
+
+  function finish(){
+    show("done");
+    var tally={w:0,m:0,s:0}, lane={E:0,T:0,C:0};
+    Object.keys(picks).forEach(function(k){tally[picks[k]]++; if(picks[k]==="w")lane[ideas[k].l]++});
+    var sum=$("sum"); sum.textContent="";
+    [["w","Would watch"],["m","Maybe"],["s","Scrolled past"]].forEach(function(p){
+      var d=document.createElement("div"), b=document.createElement("b"), s=document.createElement("span");
+      b.textContent=tally[p[0]]; s.textContent=p[1]; d.appendChild(b); d.appendChild(s); sum.appendChild(d);
+    });
+    var code="TT1|"+seed+"|"+Object.keys(picks).map(function(k){return k+picks[k]}).join(",");
+    $("code").value=code;
+    $("status").textContent="Done. Copy your answers below and send them to Henri.";
+  }
+
+  function start(saved){
+    Promise.resolve(IDEAS).then(function(j){
+      ideas=j;
+      var hh=(location.hash||"").replace(/^#/,"");
+      var useSaved=!!(saved&&saved.seed&&(!hh||hh===saved.seed));
+      if(useSaved){seed=saved.seed;try{if(location.hash!=="#"+seed)location.hash=seed}catch(e){}}else seed=getSeed();
+      order=build();
+      if(useSaved&&saved.picks){picks=saved.picks;i=saved.i|0}
+      if(i>0&&i<N){show("deck");render()}
+      else if(i>=N){finish()}
+      save();
+    }).catch(function(){$("start").textContent="Couldn\u2019t load the ideas. Refresh the page.";$("start").disabled=true});
+  }
+
+  $("start").addEventListener("click",function(){if(!order.length)return;show("deck");render()});
+  $("b-yes").addEventListener("click",function(){answer("w")});
+  $("b-maybe").addEventListener("click",function(){answer("m")});
+  $("b-skip").addEventListener("click",function(){answer("s")});
+  $("back").addEventListener("click",function(){if(busy||i<=0)return;i--;delete picks[order[i]];save();render();enter()});
+  document.addEventListener("keydown",function(e){
+    if(!$("deck").classList.contains("on"))return;
+    if(e.key==="ArrowRight")answer("w");
+    else if(e.key==="ArrowDown")answer("m");
+    else if(e.key==="ArrowLeft")answer("s");
+  });
+  $("again").addEventListener("click",function(){
+    seed="t"+Math.random().toString(36).slice(2,8);
+    try{location.hash=seed}catch(e){}
+    picks={};i=0;order=build();$("copy").textContent="Copy my answers";
+    show("intro");save();
+  });
+  $("copy").addEventListener("click",function(){
+    var t=$("code"); t.focus(); t.select();
+    try{navigator.clipboard.writeText(t.value).then(function(){$("copy").textContent="Copied"},function(){$("copy").textContent="Press and hold to copy"})}
+    catch(e){$("copy").textContent="Press and hold to copy"}
+  });
+
+  var h=window.claude&&window.claude.hot;
+  if(h&&h.ready)h.ready(function(d){start(d&&d.seed?d:null)}); else start(null);
+})();
+</script>
+</body>
+</html>
